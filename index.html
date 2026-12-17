@@ -4,7 +4,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Карманка · Игры</title>
 <script>
-// Keep the standalone gallery offline. Only Telegram launches need its bridge.
+const launchParams=new URLSearchParams(location.hash.slice(1))
 if(location.protocol==='https:' && new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')){
   const bridge=document.createElement('script')
   bridge.src='https://telegram.org/js/telegram-web-app.js?65'
@@ -76,22 +76,119 @@ strong{color:white}
  .bar button{width:30px}
  #hint{display:none}
 }
+body{background:radial-gradient(ellipse at 70% 0,#25224b,transparent 55%),#100f23}
+header,main{width:min(720px,94%);max-width:none}
+header{height:60px;border:0;gap:5px}
+.brand{font-size:clamp(16px,5vw,23px);gap:6px;flex:1}
+.brand svg{width:clamp(24px,7vw,34px)}
+header button{font-size:clamp(11px,3vw,14px);padding:8px;white-space:nowrap;border:0}
+#help svg{display:none}
+#patch{background:transparent;color:var(--lime)}
+#top{border-radius:20px;padding:12px 16px;background:linear-gradient(112deg,#302459,#28234b);border:1px solid #ffffff19;box-shadow:0 6px 16px #0f092433}
+#ranking,#join,#connection,.tools button{background:none;border:0;padding:0}
+#ranking{width:100%;font-size:17px;letter-spacing:-.4px}
+#ranking svg{color:#ffe18a}
+#ranking strong{margin-left:auto;color:var(--lime);font-size:14px}
+#chart{margin:6px 0}
+.rank{display:flex;align-items:center;gap:10px;font-size:14px;padding:6px 0}
+.rank b{color:#bebad9;min-width:24px;text-align:center}
+.rank:nth-child(1) b{color:#ffda79}
+.rank strong{margin-left:auto;font-variant-numeric:tabular-nums}
+.mine,.mine strong{color:var(--lime)}
+#chart .rank{padding:1px 0;font-size:13px}
+#join{font-size:13px;color:var(--lime);padding:6px 0}
+#connection{color:#ccc8e2;font-weight:400;font-size:12px;text-align:right;justify-content:end;min-height:30px}
+#connection:after{content:'ⓘ'}
+#status,.sub{display:flex;align-items:center;justify-content:space-between;gap:8px}
+#status{border-top:1px solid #ffffff1a;padding-top:5px;flex-wrap:wrap}
+.sub{margin:15px 0 9px}
+.sub h2{font-size:18px}
+small,.sub span{color:#bdb9d6;font-size:12px}
+#quests{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:7px}
+#quests button{display:flex;flex-direction:column;align-items:start;gap:3px;padding:9px 10px 11px;background:#23213c;border:1px solid #ffffff13;border-radius:14px;font-size:13px;text-align:left;overflow:hidden;position:relative}
+#quests button:hover,.tools button:hover,#ranking:hover{filter:brightness(1.25)}
+#quests b{color:var(--accent);line-height:1.15}
+#quests span{color:#e1dfef;font-size:12px;font-weight:400;line-height:1.25}
+#quests strong{margin-top:auto;color:var(--lime)}
+progress{width:100%;position:absolute;bottom:0;left:0;height:4px;appearance:none;border:0;background:#ffffff15;accent-color:var(--accent)}
+progress::-webkit-progress-bar{background:transparent}
+progress::-webkit-progress-value{background:var(--accent)}
+section{grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;padding-bottom:26px}
+article{border-radius:18px;box-shadow:0 6px 14px #08071838}
+.cover{position:relative;text-align:left;display:block}
+.cover canvas{width:100%;height:auto;aspect-ratio:1.63;object-fit:cover;object-position:50% 40%}
+.cover span{position:absolute;bottom:8px;left:9px;padding:4px 10px;font-size:12px;font-weight:800;border-radius:20px;background:var(--accent);color:#17162e;box-shadow:0 2px 6px #05051966}
+.cover span:before{content:'▶';font-size:10px;margin-right:5px}
+.details{padding:9px 11px;background:linear-gradient(140deg,var(--base),#19172f)}
+.details h2{font-size:clamp(14px,4vw,20px)}
+.tools{display:flex;align-items:center;justify-content:space-between;margin-top:5px;gap:3px}
+.tools button,.tools output{gap:4px;font-size:13px;min-height:32px}
+.tools button{color:#eeeafa;padding:2px 4px}
+.tools svg{width:17px}
+.tools .ranks{background:#ffffff14;border-radius:8px;justify-content:center;min-width:31px}
+.tools .badges{min-width:46px;justify-content:center}
+.tools output{margin-right:auto;font-size:12px}
+@media(max-width:420px){
+ section{gap:9px}
+ .details{padding:7px 8px 5px}
+ .tools button{font-size:12px;padding:2px}
+ #quests button{padding:8px 7px 10px;font-size:12px}
+ #quests span{font-size:11px}
+ #top{padding:10px 12px}
+ #join,#connection{font-size:11px}
+ #status{gap:0 5px}
+ .sub{margin:11px 0 7px}
+ .tools{margin-top:3px}
+ .cover canvas{aspect-ratio:1.85}
+}
+@media(max-width:360px){.tools output svg{display:none}.details h2{font-size:13px}}
+#panel{padding:21px;max-height:86dvh}
+#panel form button{float:right;padding:6px 10px}
+#panel h2{font-size:21px}
+#panel p{font-size:14px;margin:10px 0 16px}
+#panel h3{color:var(--lime);margin-bottom:4px}
+.award{border-top:1px solid #ffffff22;display:flex;gap:14px;align-items:center;padding:11px 0}
+.award span,.award small,#toast b{display:block}
+.award span{font-size:13px}
+.award i,#toast i{background:linear-gradient(150deg,var(--back),#101729);border:2px solid var(--tone);border-radius:14px;min-width:50px;height:50px;color:var(--tone);display:grid;place-items:center;position:relative}
+.award i svg+svg,#toast i svg+svg{position:absolute;bottom:-5px;right:-5px;background:#27213d;border-radius:6px;color:#ffda80;width:22px;height:22px;padding:2px}
+.award:not(.won) i{filter:saturate(.6);opacity:.8}
+.won small{color:var(--lime)}
+#toast:not([hidden]){display:flex;gap:14px;align-items:center;position:fixed;top:max(12px,env(safe-area-inset-top));left:50%;transform:translateX(-50%);background:#201c3bf5;box-shadow:0 6px 30px #0007;border:1px solid #ffffff40;border-radius:18px;padding:10px 18px;font-size:16px;pointer-events:none;z-index:10;width:max-content;max-width:95vw}
+#toast small{color:var(--lime)}
+#panel label{font-size:14px}
+#panel input{accent-color:var(--lime)}
+#panel h2+ p{padding-right:20px}
+
 </style>
 <header>
   <div class="brand"><svg viewBox="0 0 36 28" fill="currentColor" aria-hidden="true"><path d="M7 2h22v3h3v5h2v6h2v9h-3v2h-6v-3h-3v-4H12v4H9v3H3v-2H0v-9h2v-6h2V5h3Z"/><path fill="#101015" d="M9 7h3v3h3v3h-3v3H9v-3H6v-3h3zm12 5h4v4h-4zm5-5h4v4h-4z"/></svg>Карманка</div>
+  <button id="patch" aria-label="История патчей">Что нового</button>
   <button id="help"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2.5" width="18" height="13" rx="3"/><path d="M4 6h2m1 0h2m2 0h2m1 0h2M4 9h2m1 0h2m2 0h2m1 0h2M6 12h8"/></svg>Как играть</button>
 </header>
-<main><h1>Выбери игру<span>.</span></h1><section></section></main>
+<main>
+<div id="top">
+  <button id="ranking">Общий рейтинг<strong id="points"></strong> ›</button>
+  <div id="chart"></div>
+  <div id="status"><button id="join"></button><button id="connection">Гостевой режим</button></div>
+</div>
+<div class="sub"><h2>Задания дня</h2><span>За партию · до 00:00 МСК</span></div>
+<div id="quests"></div>
+<div class="sub"><h2>Все игры</h2><span>6 игр · 30 достижений</span></div>
+<section></section>
+</main>
+<dialog id="panel"><form method="dialog"><button aria-label="Закрыть">✕</button></form><div id="content"></div></dialog>
+<div id="toast" role="status" hidden></div>
 <dialog id="rules">
   <form method="dialog"><button aria-label="Закрыть"><svg width="18" height="18" stroke="currentColor" stroke-width="2"><path d="m3 3 12 12M3 15 15 3"/></svg></button></form>
   <h2>Как играть</h2>
   <p><strong>Лунная башня</strong><br>Нажми слева или справа либо используй ← и → для прыжка на выбранную сторону. Пробел меняет сторону. Меч побеждает одного монстра, от шипов он не спасёт. Запасной меч останется на уступе. Подбери крылья и нажми круглую кнопку внизу или W, чтобы взлететь на три этажа. Кристалл даёт 15 очков.</p>
   <p><strong>Через дворы</strong><br>Нажми на экран или пробел, чтобы прыгнуть. Удерживай, чтобы прыгнуть дальше. Под низкими голубями пробегай по земле. Зимой на голубых участках льда оттолкнуться не получится.</p>
-  <p><strong>Квадра</strong><br>← и → двигают фигуру, ↑ поворачивает, ↓ или пробел сбрасывает. Слева под полем — движение, справа — поворот и сброс. Полный горизонтальный ряд исчезает и приносит 100 очков. Ряды над ним опускаются целиком.</p>
+  <p><strong>Квадра</strong><br>Веди пальцем влево и вправо. Удержание не поворачивает фигуру. Короткий тап — поворот, свайп вниз — сброс. ← и → двигают фигуру, ↑ поворачивает, ↓ или пробел сбрасывает. Слева под полем — движение, справа — поворот и сброс. Полный горизонтальный ряд исчезает и приносит 100 очков. Ряды над ним опускаются целиком.</p>
   <p><strong>Облачная почта</strong><br>Касание или пробел — взмах крыльев. Пролети сквозь арку и получи очко. Золотая печать даёт ещё два.</p>
   <p><strong>Змейка</strong><br>Нажимай на стик или веди его в нужную сторону, не отрывая палец. Можно также свайпать по полю или нажимать стрелки на клавиатуре. Яблоко удлиняет змейку. Скорость постоянная. Избегай стен и хвоста.</p>
   <p><strong>Четыре в ряд</strong><br>Нажми на столбец или клавишу от 1 до 7. Собери четыре оранжевые фишки по горизонтали, вертикали или диагонали. Рекорд — лучшая серия побед над ботом.</p>
-  <p><strong>Пауза и выход</strong><br>Нажми P или кнопку паузы на поле. Esc возвращает в меню. Незаконченную игру можно продолжить до перезагрузки страницы.</p>
+  <p><strong>Пауза и выход</strong><br>Нажми P или кнопку паузы на поле. Esc возвращает в меню. Пауза сохраняет партию. Перед сменой устройства вернись в меню и дождись синхронизации.</p>
 </dialog>
 <dialog id="stage" aria-labelledby="playing">
   <div id="field">
@@ -112,16 +209,17 @@ const items=new Map()
 function initTelegram(app){
   if(!app)return
   telegram=app
+  if(!account)connected(app)
   app.ready()
   app.expand()
   if(app.isVersionAtLeast('6.1')){
-    app.BackButton.onClick(closeGame)
+    app.BackButton.onClick(()=>{if($('#panel').open)$('#panel').close();else closeGame()})
     if(active)app.BackButton.show()
   }
   if(app.isVersionAtLeast('7.7'))app.disableVerticalSwipes()
   app.onEvent('deactivated',()=>active?.api.pause())
 }
-$('#help').onclick=()=>dialog.showModal()
+$('#help').onclick=()=>{track('help');dialog.showModal()}
 const themes={
   tower:['#151549','#302352'],yard:['#ff8964','#49445a'],
   grid:['#122439','#0e192c'],flight:['#3084c4','#22668c'],
@@ -159,6 +257,7 @@ async function transition(reverse){
 async function launch(item,direct=false){
   if(active)return
   active=item
+  track('launch',item.game.id,{direct})
   const {game,canvas,api}=item
   $('#playing').textContent=game.name
   $('#hint').textContent=hints[game.id]||''
@@ -172,15 +271,20 @@ async function launch(item,direct=false){
   if(!direct){
     await transition(false)
     api.tap(180,405)
+  }else if(api.mode===2){
+    api.resize(Math.round(360*field.clientHeight/field.clientWidth))
   }
 }
 async function closeGame(){
   if(!active||animating)return
   const {api,cover,update,direct,canvas}=active
+  track('exit',active.game.id)
   api.pause()
+  sync()
   update()
   if(!direct)await transition(true)
   if(telegram?.isVersionAtLeast('6.1'))telegram.BackButton.hide()
+  document.body.append($('#toast'))
   stage.close()
   active=null
   canvas.remove()
@@ -191,15 +295,18 @@ $('#leave').onclick=closeGame
 stage.oncancel=e=>{e.preventDefault();closeGame()}
 $('#restart').onclick=()=>{
   if(!active||animating)return
+  track('restart',active.game.id)
   active.api.restart()
   active.canvas.focus({preventScroll:true})
 }
 function mount(game,init){
   const card=document.createElement('article')
   theme(card,game)
-  card.innerHTML='<button class="cover" aria-label="Играть в '+game.name+'"><canvas width="720" height="900"></canvas></button><div class="details"><div class="title"><h2>'+game.name+'</h2><output title="Личный рекорд"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2V7Q2 12 7 12M18 5H22V7Q22 12 17 12M12 15V20M8 21H16"/></svg><span></span></output></div><p>'+game.hint+'</p></div>'
+  card.innerHTML='<button class="cover"><canvas width="720" height="900"></canvas><span></span></button><div class="details"><h2>'+game.name+'</h2><div class="tools"><output title="Личный рекорд">'+cup+'<span></span></output><button class="badges" aria-label="Достижения · '+game.name+'">'+medal+'<span></span></button><button class="ranks" aria-label="Рейтинг · '+game.name+'">'+bars+'</button></div></div>'
+  card.querySelector('.badges').onclick=()=>showPanel('badges',game.id)
+  card.querySelector('.ranks').onclick=()=>showPanel('rank',game.id)
   $('section').append(card)
-  const cover=card.querySelector('.cover'),art=cover.querySelector('canvas'),result=card.querySelector('span')
+  const cover=card.querySelector('.cover'),art=cover.querySelector('canvas'),result=card.querySelector('output span')
   const canvas=art.cloneNode()
   canvas.tabIndex=0
   canvas.setAttribute('aria-label',game.name)
@@ -209,12 +316,23 @@ function mount(game,init){
   poster.getContext('2d').drawImage(canvas,0,0)
   // Register each thumb independently on press. Releasing it must not trigger a second move.
   const pressed=new Set()
-  let steeringPointer=null
+  let steeringPointer=null,gridPointer=null,drag
+  function moveGrid(d){
+    const old=api.column
+    const action=d==='drop'?317:d==='rotate'?244:d<0?43:116
+    api.tap(action,canvas.height/2-59)
+    track('grid_move',game.id,{move:d})
+    return api.column!==old
+  }
   function point(e){
     const b=canvas.getBoundingClientRect()
     return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*canvas.height/(2*b.height)]
   }
   function release(e){
+    if(gridPointer===e.pointerId){
+      gridPointer=null
+      drag(e.type==='pointerup'&&api.mode===1?'up':'cancel',...point(e),e.timeStamp,api.piece)
+    }
     if(steeringPointer===e.pointerId){
       api.control(e.type==='pointerup'&&api.mode===1?'up':'cancel',...point(e))
       steeringPointer=null
@@ -227,7 +345,16 @@ function mount(game,init){
     canvas.focus({preventScroll:true})
     const [x,y]=point(e)
     if(api.mode!==1)return
-    if(game.id==='grid'&&y>=canvas.height/2-100){
+    track('press',game.id,{x:Math.round(x),y:Math.round(y)})
+    if(game.id==='grid'&&y<canvas.height/2-100&&!(x>292&&Math.abs(y-86)<32)){
+      pressed.add(e.pointerId)
+      canvas.setPointerCapture(e.pointerId)
+      if(gridPointer===null&&api.piece){
+        gridPointer=e.pointerId
+        drag=gridDrag(moveGrid,api.cell)
+        drag('down',x,y,e.timeStamp,api.piece)
+      }
+    }else if(game.id==='grid'&&y>=canvas.height/2-100){
       pressed.add(e.pointerId)
       canvas.setPointerCapture(e.pointerId)
       api.tap(x,y)
@@ -242,31 +369,29 @@ function mount(game,init){
     }
   })
   canvas.addEventListener('pointermove',e=>{
+    if(e.pointerId===gridPointer&&api.mode===1)drag('move',...point(e),e.timeStamp,api.piece)
     if(e.pointerId===steeringPointer&&api.mode===1)api.control('move',...point(e))
   })
   canvas.addEventListener('pointercancel',release)
   canvas.addEventListener('lostpointercapture',release)
   canvas.addEventListener('blur',()=>{
+    gridPointer=null
     if(steeringPointer!==null)api.control('cancel')
     steeringPointer=null
   })
   canvas.addEventListener('contextmenu',e=>e.preventDefault())
   canvas.addEventListener('pointerup',e=>{
+    const [x,y]=point(e)
+    track('release',game.id,{x:Math.round(x),y:Math.round(y)})
     if(release(e)||animating)e.stopImmediatePropagation()
   },true)
   function update(){
     artContext.drawImage(poster,0,0)
-    result.textContent=api.best
+    result.textContent=profile.best[game.id]||0
     const suspended=api.mode===2
+    cover.querySelector('span').textContent=suspended?'Продолжить':'Играть'
     cover.setAttribute('aria-label',(suspended?'Продолжить игру ':'Играть в ')+game.name)
-    if(suspended){
-      artContext.fillStyle=game.color
-      artContext.fillRect(216,770,288,64)
-      artContext.fillStyle='#141421'
-      artContext.textAlign='center'
-      artContext.font='bold 39px sans-serif'
-      artContext.fillText('Продолжить',360,814)
-    }
+    card.querySelector('.badges span').textContent=awards[game.id].filter((_,i)=>profile.badges[game.id+i]).length+'/5'
   }
   update()
   const item={game,canvas,cover,api,update}
@@ -284,6 +409,7 @@ function mount(game,init){
     if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Enter','Space','KeyP'].includes(e.code)&&!/^[1-7]$/.test(e.key))return
     e.preventDefault()
     if(animating||e.repeat&&!(game.id==='grid'&&['ArrowLeft','ArrowRight'].includes(e.code)))return
+    track('key',game.id,{code:e.code})
     if(e.code==='KeyP'){
       if(api.mode===1)api.pause()
       else if(api.mode===2)api.tap(180,400)
@@ -305,9 +431,397 @@ function mount(game,init){
   }
 }
 window.onblur=()=>active?.api.pause()
+const endpoint="https://2e972b80d64818.app.lhr.life",publicKey="MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAoadRNnUu48glD6aTDjiEL3jhZO9s2LUmbldFubzi0OVndA/erb9pZ7U/BwHa8Y6gRnsT9j2PzZfg1VUxEJAzMNSexQZ0SKzwUvmnXeOLBNqJN92Bg68ag55s6TXspr0bZXcJxH3zG7JMYSJc4XJl6Q/Pqj2hfqy+i9YQJOi6EJ6hiW4gXpi2scUmweImFRsYusy9Z1A+CZ1U3l9oUWtC/HD3VATIF6K6kMNWiXzxMP+IErZ3P4iErWKtLPFA0G+TT3GzoldxyNQIuXBem6zjIftspoLgEvceKZjF9jVl0wKlhs+YEPQgzfYm0zu2IOoyJJVS2AzpmDFJnidnvWpoBwIDAQAB";
+const ids=['tower','yard','grid','flight','snake','four']
+const awards={
+ tower:[['Звездочёт','Поднимись на 20 этажей','floors',20],['Ювелир','Собери 15 кристаллов','gems',15],['Дуэлянт','Победи монстра мечом','kills',1],['Выше луны','Достигни 80-го этажа','floors',80],['Икар','Дважды используй крылья','wings',2]],
+ yard:[['Первый лист','Добеги до осени','score',200],['Голубятня','Пройди под 5 голубями','birds',5],['Оттепель','Доживи до весны','score',600],['Марафон','Набери 1200 очков','score',1200],['Дежавю','Пройди три полных года','score',2400]],
+ grid:[['Каменщик','Уложи 35 фигур','blocks',35],['Дубль','Убери два ряда сразу','combo',2],['Архитектор','Убери 15 рядов','lines',15],['Небоскрёб','Уложи 120 фигур','blocks',120],['Квартет','Убери четыре ряда сразу','combo',4]],
+ flight:[['Адресат','Пролети 6 арок','gates',6],['Филателист','Собери 5 печатей','seals',5],['Авиапочта','Пролети 20 арок','gates',20],['Заказное','Собери 18 печатей','seals',18],['Контрабанда','Пролети первые 15 арок без печатей','clean',15]],
+ snake:[['Аппетит','Съешь 8 яблок','score',8],['По краю','Съешь 3 яблока у стены','edge',3],['Удав','Съешь 24 яблока','score',24],['Садовник','Съешь 45 яблок','score',45],['Четыре угла','Посети все углы и съешь 20 яблок','corners',4]],
+ four:[['Тактик','Победи бота','wins',1],['Косая линия','Победи по диагонали','diagonal',1],['Хет-трик','Выиграй трижды подряд','score',3],['Чемпион','Выиграй пять раз подряд','score',5],['На флажке','Победи, когда на доске 35 или больше фишек','late',1]]
+}
+const pool={
+ tower:[['floors','Этажи',6,16,30],['gems','Кристаллы',3,6,12],['score','Очки',100,230,450]],
+ yard:[['score','Очки',75,180,360],['jumps','Прыжки',2,5,9],['birds','Пройди под голубями',1,2,4]],
+ grid:[['blocks','Фигуры',8,20,40],['lines','Убранные ряды',1,3,7],['score','Очки',80,270,650]],
+ flight:[['gates','Арки',2,5,10],['seals','Печати',1,2,5],['score','Очки',3,8,18]],
+ snake:[['score','Яблоки',3,7,14],['edge','Яблоки у стены',1,2,3],['steps','Клетки пути',30,85,160]],
+ four:[['moves','Сделай ходов',5,9,14],['center','Фишки в центре',1,2,3],['moves','Сделай ходов',6,11,16],['wins','Победы',1,1,1]]
+}
+const today=(now=Date.now())=>new Date(now+10800000).toISOString().slice(0,10)
+function tasks(uid,day){
+  let seed=2166136261
+  for(const c of uid+':'+day)seed=Math.imul(seed^c.charCodeAt(0),16777619)
+  function pick(a){
+    seed=Math.imul(seed,1664525)+1013904223|0
+    return a.splice(Math.floor((seed>>>0)/4294967296*a.length),1)[0]
+  }
+  const remaining=ids.slice()
+  return [5,10,20].map((points,i)=>{
+    const id=pick(remaining)
+    const [metric,label,...levels]=pick(pool[id].slice(0,id==='four'&&i<2?3:4))
+    return {id,metric,label,target:levels[i],points}
+  })
+}
+function empty(){
+  return {best:{},badges:{},points:0,days:{},saves:{},streak:0}
+}
+function apply(p,uid,run,day){
+  const {id,m}=run
+  p.best[id]=Math.max(p.best[id]||0,m.score)
+  if(id==='four'&&run.done)p.streak=m.score
+  awards[id].forEach(([, ,key,n],i)=>{
+    if(m[key]>=n)p.badges[id+i]??=day||today()
+  })
+  if(!day)return
+  const values=p.days[day]??={}
+  for(const task of tasks(uid,day)){
+    if(task.id!==id)continue
+    const before=values[id]||0
+    values[id]=Math.max(before,Math.min(task.target,m[task.metric]||0))
+    if(before<task.target&&values[id]===task.target)p.points+=task.points
+  }
+  for(const d of Object.keys(p.days))if(d<today(Date.now()-7*864e5))delete p.days[d]
+}
+
+// Coordinates use the game's 360-unit canvas. One pointer owns one piece.
+function gridDrag(action,step){
+  let start
+  return (type,x,y,time,piece)=>{
+    if(type==='down'){
+      start={x,y,time,piece,anchor:x,moved:false}
+      return
+    }
+    const s=start
+    if(!s)return
+    if(type!=='move')start=null
+    if(type==='cancel'||s.piece!==piece||s.drop)return
+    const dx=x-s.x,dy=y-s.y
+    if(Math.hypot(dx,dy)>8)s.moved=true
+    if(!s.horizontal && dy>=19 && dy>=Math.abs(dx)*.8){
+      s.drop=true
+      action('drop')
+      return
+    }
+    if(!s.horizontal && Math.abs(dx)>=step*.55 && Math.abs(dx)>Math.abs(dy)*1.25)s.horizontal=true
+    if(s.horizontal){
+      while(Math.abs(x-s.anchor)>=step*.55){
+        const d=Math.sign(x-s.anchor)
+        s.anchor+=d*step
+        if(!action(d)){s.anchor=x;break}
+      }
+    }else if(type==='up'&&!s.moved&&time-s.time<260)action('rotate')
+  }
+}
+
+const icon=(path,size=18)=>'<svg width="'+size+'" height="'+size+'" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="'+path+'"/></svg>'
+const cup=icon('M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2V7Q2 12 7 12M18 5H22V7Q22 12 17 12M12 15V20M8 21H16')
+const medal=icon('M8 3H3L8 11M16 3H21L16 11M8 3L12 9L16 3M18 15A6 6 0 1 1 6 15A6 6 0 1 1 18 15M12 13V17M10 15H14')
+const bars=icon('M3 19V11H9V19M9 19V5H15V19M15 19V9H21V19M2 19H22')
+const uid=()=>crypto.randomUUID?.()||Date.now().toString(36)+Math.random().toString(36).slice(2)
+const session=uid()
+const isApp=launchParams.has('tgWebAppVersion')
+const get=k=>{try{return JSON.parse(localStorage.getItem(k))}catch{}}
+let storage,profile,runs,events,seed,account,online=false,busy=false,pending,selectedBoard='',boards={},alias='',analytics
+let currentDay=today(),clockOffset=0,publication,initData,analyticsChange,legacy
+const playingRuns={},seen=new Set()
+function persist(){
+  try{localStorage.setItem(storage,JSON.stringify({profile,runs,events,seed,analytics,alias,analyticsChange,legacy}))}
+  catch{$('#connection').textContent='Хранилище заполнено'}
+}
+function loadAccount(user){
+  account=user
+  storage='arcade-v2-'+(user||'guest')
+  const saved=get(storage)||{}
+  profile=saved.profile||empty()
+  seed=saved.seed||uid()
+  alias=saved.alias||''
+  runs=saved.runs||[]
+  events=saved.events||[]
+  analytics=saved.analytics!==false
+  analyticsChange=saved.analyticsChange
+  legacy=saved.legacy
+  if(!saved.profile&&!user&&!isApp)for(const id of ids)profile.best[id]=Number(get(id))||0
+  persist()
+}
+loadAccount(null)
+function track(kind,id='',data={}){
+  if(!analytics||!account)return
+  events.push({eid:uid(),session,kind,id,detail:{...data,time:Date.now(),run:playingRuns[id]?.rid}})
+  if(events.length>600)events.splice(0,events.length-600)
+}
+const b64=data=>btoa(Array.from(new Uint8Array(data),x=>String.fromCharCode(x)).join(''))
+const bytes=s=>Uint8Array.from(atob(s),c=>c.charCodeAt(0))
+async function request(data){
+  const subtle=crypto.subtle
+  const key=await subtle.importKey('spki',bytes(publicKey),{name:'RSA-OAEP',hash:'SHA-256'},false,['wrapKey'])
+  const aes=await subtle.generateKey({name:'AES-GCM',length:256},true,['encrypt','decrypt'])
+  const wrapped=await subtle.wrapKey('raw',aes,key,'RSA-OAEP')
+  const iv=crypto.getRandomValues(new Uint8Array(12))
+  const message=new TextEncoder().encode(JSON.stringify(data))
+  const encrypted=await subtle.encrypt({name:'AES-GCM',iv},aes,message)
+  const packet=await new Blob([wrapped,iv,encrypted]).arrayBuffer()
+  const response=await fetch(endpoint+'/sync',{method:'POST',body:b64(packet),credentials:'omit',redirect:'error',referrerPolicy:'no-referrer',signal:AbortSignal.timeout(45000)})
+  if(!response.ok)throw Error(String(response.status))
+  const raw=bytes(await response.text())
+  return JSON.parse(new TextDecoder().decode(await subtle.decrypt({name:'AES-GCM',iv:raw.slice(0,12)},aes,raw.slice(12))))
+}
+function schedule(){
+  clearTimeout(pending)
+  pending=setTimeout(sync,550)
+}
+async function sync(){
+  if(!account||!endpoint||busy)return
+  busy=true
+  const batch=runs.slice(0,3),logs=events.slice(0,45),game=selectedBoard
+  if(batch.length)$('#connection').textContent='Синхронизация…'
+  try{
+    const change=publication
+    const setting=analyticsChange
+    const reply=await request({init:initData,runs:batch,events:logs,game,publish:change,analytics:setting,legacy})
+    legacy=undefined
+    if(setting===analyticsChange){
+      analyticsChange=undefined
+      analytics=reply.p.analytics!==false
+      if(!analytics)events=[]
+    }
+    if(change!==undefined){publication=undefined;boards={}}
+    runs=runs.filter(r=>!batch.includes(r))
+    events=events.filter(e=>!logs.includes(e))
+    online=true
+    const oldPoints=profile.points
+    profile=reply.p
+    seed=reply.seed
+    alias=reply.name
+    currentDay=reply.day
+    clockOffset=reply.now-Date.now()
+    Object.assign(boards,reply.boards)
+    for(const run of runs)applyLocal(run)
+    if(profile.points>oldPoints&&batch.length)notify('Задание выполнено','+'+(profile.points-oldPoints)+' очков',cup)
+    $('#connection').textContent=runs.length?'Синхронизация…':profile.published?alias+' · в сети':'Анонимно · в сети'
+    refresh(true)
+    if(runs.length||events.length||game!==selectedBoard||publication!==undefined||analyticsChange!==undefined)schedule()
+  }catch(err){
+    online=false
+    $('#connection').textContent=err.message==='401'?'Открой игру заново в Telegram':'Нет связи · локально'
+    if(publication!==undefined){
+      publication=undefined
+      notify('Нет подтверждения','Проверь рейтинг после подключения',bars)
+    }
+    paintHome()
+  }finally{busy=false;persist()}
+}
+function connected(app){
+  if(!app.initDataUnsafe?.user?.id||!app.initData)return
+  initData=app.initData
+  loadAccount(app.initDataUnsafe.user.id)
+  const old=Object.fromEntries(ids.map(id=>[id,Number(get(id))||0]))
+  if(!get('legacy-v2')&&Object.values(old).some(v=>v>0)){
+    if(confirm('Перенести прежние локальные рекорды с этого устройства в текущий аккаунт?'))legacy=old
+    try{localStorage.setItem('legacy-v2','true')}catch{}
+    persist()
+  }
+  $('#connection').textContent=endpoint?'Синхронизация…':'Локально · сервер не настроен'
+  track('open','',{platform:app.platform})
+  refresh(true)
+  sync()
+}
+function applyLocal(run){
+  apply(profile,seed,run,run.day)
+  profile.saves[run.id]=run.done?null:run
+}
+function checkpoint(id,done=false){
+  const {api}=items.get(id),run=playingRuns[id]
+  if(!run)return
+  const m=api.metrics()
+  const ms=run.elapsed+(api.mode===1?Math.round(performance.now()-run.since):0)
+  const record={id,rid:run.rid,seq:++run.seq,m,ms,day:run.day,done,save:done?null:api.snapshot()}
+  const previous=profile.points
+  applyLocal(record)
+  if(profile.points>previous)notify('Задание выполнено','+'+(profile.points-previous)+' очков',cup)
+  if(account){
+    $('#connection').textContent='Синхронизация…'
+    runs=runs.filter(r=>r.rid!==run.rid)
+    runs.push(record)
+    schedule()
+  }
+  persist()
+  paintHome()
+}
+function checkBadges(id){
+  const m=items.get(id).api.metrics()
+  let unlocked=false
+  awards[id].forEach(([name,,metric,n],i)=>{
+    const key=id+i
+    if(m[metric]>=n&&!profile.badges[key]&&!seen.has(key)){
+      seen.add(key)
+      unlocked=true
+      track('achievement',id,{index:i})
+      notify('Получено достижение',name,badgeArt(id,i))
+    }
+  })
+  if(items.get(id).api.mode===1){
+    const task=tasks(seed,currentDay).find(t=>t.id===id)
+    if(unlocked||task&&playingRuns[id]?.day===currentDay&&m[task.metric]>=task.target&&profile.days[currentDay]?.[id]!==task.target)checkpoint(id)
+  }
+}
+const arcade={
+  best:id=>profile.best[id]||0,
+  event(id,kind){
+    const item=items.get(id)
+    if(!item)return
+    if(kind==='start'){
+      playingRuns[id]={rid:uid(),seq:0,day:currentDay,elapsed:0}
+    }
+    const run=playingRuns[id]
+    if(!run)return
+    if(kind==='resume'||kind==='start')run.since=performance.now()
+    else{
+      run.elapsed+=Math.round(performance.now()-run.since)
+      checkBadges(id)
+      checkpoint(id,kind==='finish')
+    }
+    track(kind,id,{...item.api.metrics(),ms:run.elapsed})
+    persist()
+  }
+}
+function refresh(restore=false){
+  for(const [id,item] of items){
+    if(restore&&active?.game.id!==id){
+      const run=profile.saves[id]
+      item.api.sync(profile,run?.save)
+      playingRuns[id]=run?{rid:run.rid,seq:run.seq,day:run.day,elapsed:run.ms||0}:null
+    }
+    item.update()
+  }
+  paintHome()
+  if($('#panel').open)paintPanel()
+}
+const notices=[]
+let showing=false
+function notify(title,name,art){
+  notices.push({title,name,art})
+  if(!showing)nextNotice()
+}
+function nextNotice(){
+  showing=!!notices.length
+  if(!showing)return
+  const {title,name,art}=notices.shift()
+  const toast=$('#toast')
+  ;(stage.open?stage:document.body).append(toast)
+  toast.innerHTML=art+'<div><small>'+title+'</small><b>'+name+'</b></div>'
+  toast.hidden=false
+  setTimeout(()=>{toast.hidden=true;nextNotice()},2600)
+}
+const artPaths=[
+ 'M12 2L22 11L12 22L2 11ZM2 11H22M8 11L12 2L16 11L12 22Z',
+ 'M4 20L19 5L21 3L20 9L9 20M4 12L12 20M3 21L6 18',
+ 'M3 8L12 3L21 8V17L12 22L3 17ZM3 8L12 13L21 8M12 13V22',
+ 'M3 19L6 5L12 12L18 5L21 19ZM4 16H20',
+ 'M12 3L15 9L22 10L17 15L18 22L12 18L6 22L7 15L2 10L9 9Z']
+function badgeArt(id,i){
+  const {color}=items.get(id).game
+  const emblems={
+    tower:'M3 19V6H7V10H10V6H14V10H17V6H21V19Z',
+    yard:'M3 17L9 11L13 15L20 7M14 7H20V13',
+    grid:'M2 9H22V15H15V22H9V15H2ZM9 9V15H15V9',
+    flight:'M2 5H22V19H2ZM2 5L12 13L22 5',
+    snake:'M5 18H15A3 3 0 0 0 15 12H8A3 3 0 0 1 8 6H19M17 4H21V8H17Z',
+    four:'M8 7A3 3 0 1 1 2 7A3 3 0 1 1 8 7M15 12A3 3 0 1 1 9 12A3 3 0 1 1 15 12M22 17A3 3 0 1 1 16 17A3 3 0 1 1 22 17'
+  }
+  return '<i style="--tone:'+color+';--back:'+themes[id][1]+'">'+icon(emblems[id],31)+icon(artPaths[i],17)+'</i>'
+}
+function rows(key,n=51){
+  const list=boards[key]
+  if(!account)return '<small>Открой в Telegram для участия</small>'
+  if(!list)return '<small>'+(online||busy?'Обновляем рейтинг…':'Рейтинг пока недоступен')+'</small>'
+  if(!list.length)return '<small>Здесь появятся первые результаты</small>'
+  return list.slice(0,n).map(r=>'<div class="rank '+(r.me?'mine':'')+'"><b>'+r.rank+'</b><span>'+r.name+(r.me?' · ты':'')+'</span><strong>'+r.value+'</strong></div>').join('')
+}
+function paintHome(){
+  $('#join').textContent=publication!==undefined?'Ждём подтверждения…':profile.published?'Скрыть результаты':account?'Участвовать в рейтингах':'Открыть бота ↗'
+  $('#join').disabled=publication!==undefined
+  const daily=tasks(seed,currentDay)
+  const vals=profile.days[currentDay]||{}
+  $('#chart').innerHTML=rows('daily',3)
+  $('#points').textContent=profile.points+' очк.'
+  $('#quests').innerHTML=daily.map(t=>{
+    const v=vals[t.id]||0
+    return '<button data-id="'+t.id+'" style="--accent:'+items.get(t.id).game.color+'"><b>'+items.get(t.id).game.name+'</b><span>'+t.label+' · '+v+'/'+t.target+'</span><strong>'+(v===t.target?'✓ ':'+')+t.points+'</strong><progress value="'+v+'" max="'+t.target+'"></progress></button>'
+  }).join('')
+}
+let view
+function showPanel(type,id=''){
+  view={type,id}
+  selectedBoard=type==='rank'?id:''
+  track(type,id)
+  paintPanel()
+  $('#panel').showModal()
+  $('#panel').scrollTop=0
+  schedule()
+}
+function paintPanel(){
+  const {type,id}=view
+  const game=items.get(id)?.game
+  const title=game?.name||'Общий рейтинг'
+  let html=''
+  if(type==='rank'){
+    html='<h2>'+title+'</h2><p>'+(game?(id==='four'?'Лучшая серия побед':'Личный рекорд за всё время'):'Очки за все ежедневные задания')+' · Топ-50</p>'+rows(id||'daily')
+  }else if(type==='badges'){
+    html='<h2>'+title+'</h2><p>Достижения за одну партию</p>'+awards[id].map(([name,hint],i)=>{
+      const got=profile.badges[id+i]
+      return '<div class="award '+(got?'won':'')+'">'+badgeArt(id,i)+'<div><b>'+name+'</b><small>'+(got?'✓ Получено · '+got:['Среднее','Среднее','Сложное','Сложное','Пасхалка'][i])+'</small><span>'+(i===4&&!got?'Условие скрыто до открытия':hint)+'</span></div></div>'
+    }).join('')
+  }else if(type==='patch'){
+    html='<h2>Что нового</h2><h3>Версия 2.0</h3><p>В «Квадре» веди фигуру пальцем. Свайп вниз сбрасывает её, короткий тап поворачивает.</p><p>Добавлены 30 достижений, три задания в день, общий рейтинг и рекорды по играм.</p><p>В Telegram прогресс и паузы синхронизируются между устройствами. В браузере работает гостевой режим.</p><h3>Версия 1.0</h3><p>Шесть игр, управление касаниями и личные рекорды.</p>'
+  }else{
+    html='<h2>Прогресс и данные</h2><p>В Telegram рекорды, сохранения и награды связаны с аккаунтом. В рейтингах виден игровой псевдоним. Гостевой режим хранит данные только в браузере.</p><p>Задания нужно выполнить за одну партию. Обновление в полночь по Москве. Награды за день — 5, 10 и 20 очков. Заверши партию или поставь её на паузу для сохранения.</p><p>Для улучшения игр записываем открытия, команды управления, длительность партий, результаты и награды под псевдонимом на 90 дней. Отключение не мешает синхронизации результатов.</p><label><input type="checkbox" '+(analytics?'checked':'')+'> Подробная аналитика</label>'
+  }
+  $('#content').innerHTML=html
+  const toggle=$('#content input')
+  if(toggle)toggle.onchange=()=>{analytics=toggle.checked;analyticsChange=analytics;if(!analytics)events=[];persist();schedule()}
+}
+function setupHome(){
+  $('#join').onclick=()=>{
+    if(!account){window.open('https://t.me/Selin_test_bot','_blank','noopener');return}
+    if(!profile.published&&!confirm('Показывать твои рекорды и очки заданий в общих рейтингах под игровым псевдонимом? Их можно скрыть в любой момент.'))return
+    publication=!profile.published
+    paintHome()
+    sync()
+  }
+  $('#panel').onclose=()=>{selectedBoard=''}
+  $('#ranking').onclick=()=>showPanel('rank')
+  $('#patch').onclick=()=>showPanel('patch')
+  $('#connection').onclick=()=>showPanel('privacy')
+  $('#quests').onclick=e=>{
+    const id=e.target.closest('button')?.dataset.id
+    if(id){track('quest',id);launch(items.get(id))}
+  }
+  refresh(true)
+  setInterval(()=>{
+    if(active?.api.mode===1)checkBadges(active.game.id)
+  },350)
+  setInterval(()=>{
+    if(document.hidden)return
+    if(currentDay!==today(Date.now()+clockOffset)){currentDay=today(Date.now()+clockOffset);paintHome()}
+    if(active?.api.mode===1){
+      track('progress',active.game.id,active.api.metrics())
+      checkpoint(active.game.id)
+    }
+    sync()
+  },20000)
+  document.addEventListener('visibilitychange',()=>{
+    if(!document.hidden)sync()
+    else{track('hidden');persist();sync()}
+  })
+  window.addEventListener('online',sync)
+}
+
+$('#ranking').insertAdjacentHTML('afterbegin',cup)
 mount({"id":"tower","name":"Лунная башня","color":"#d3b3ff","icon":"🏰","hint":"Нажимай слева или справа, чтобы прыгать по уступам.","action":"Меч спасает от одного монстра. Кнопка с крыльями поднимает на три этажа."},canvas=>{
-const compact=false;
-const id='tower',accent='#d3b3ff';
+    const compact=false;
+    const id='tower',accent='#d3b3ff';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -324,7 +838,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -364,7 +884,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -426,6 +948,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -445,11 +968,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -521,6 +1047,7 @@ function danger(i,x){
 function defeat(i,slot){
   if(!sword)return end()
   sword=false
+  if(!compact)stats.kills=(stats.kills||0)+1
   levels[i][slot]=slot===2?false:1
 }
 function land(i,lane){
@@ -533,6 +1060,10 @@ function land(i,lane){
   else if(danger(i,hero))defeat(i,2)
   if(mode===3)return
   if(i>highest){score+=10*(i-highest);highest=i}
+  if(!compact){
+    stats.floors=highest
+    if(tile===2)stats.gems=(stats.gems||0)+1
+  }
   if(tile===2){score+=15;level[lane]=1}
   if(tile===SWORD&&!sword){sword=true;level[lane]=1}
   if(tile===WINGS&&!wings){wings=true;level[lane]=1}
@@ -547,6 +1078,7 @@ function fly(){
   const lane=level[2]?+(patrol(i,clock+.8)<180):+(!level[0]||level[0]>=3&&level[0]<=5)
   flight={i,lane,start:feet,x:hero,t:0}
   wings=false
+  if(!compact)stats.wings=(stats.wings||0)+1
   queued=travel=vertical=0
 }
 function play(x,y){
@@ -631,7 +1163,7 @@ function draw(){
   for(let r of [85,69,55])dot(r===55?'#fff5cd':'#ffeba922',202,107+(H-450)*.33,r)
   c.save()
   c.translate(0,H-450)
-  for(let [x,y] of [[85,90],[245,136],[110,149]]){
+  if(!compact)for(let [x,y] of [[85,90],[245,136],[110,149]]){
     box('#edb7ec88',x-24,y,88,5)
     box('#edb7ec66',x+8,y-5,33,5)
   }
@@ -801,10 +1333,24 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,useWings:fly,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+    return {tap,pause,resize,useWings:fly,
+      snapshot:()=>structuredClone([H,stats,score,sword,wings,flight,nextSword,nextWings,height,hero,travel,side,feet,speed,levels,source,target,vertical,queued,highest,clock]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,sword,wings,flight,nextSword,nextWings,height,hero,travel,side,feet,speed,levels,source,target,vertical,queued,highest,clock]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
 mount({"id":"yard","name":"Через дворы","color":"#ffb56f","icon":"🕊","hint":"Перепрыгивай баки и заборы. Зимой на льду прыгать нельзя.","action":"Нажми для прыжка. Удерживай, чтобы прыгнуть дальше. Под низким голубем пробегай без прыжка."},canvas=>{
-const compact=false;
-const id='yard',accent='#ffb56f';
+    const compact=false;
+    const id='yard',accent='#ffb56f';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -821,7 +1367,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -861,7 +1413,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -923,6 +1477,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -942,11 +1497,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -992,6 +1550,7 @@ function slippery(){
 function play(source){
   if(lift||velocity>0||slippery())return
   velocity=540
+  if(!compact)stats.jumps=(stats.jumps||0)+1
   jumpingWith=source
   boost=source==null?0:.28
 }
@@ -1023,6 +1582,7 @@ function update(dt){
     h[0]-=dt*speed
     if(abs(h[0]-72)<(h[1]===1?33:27)&&(h[1]===2?lift>28:lift<(h[1]?53:45)))return end()
     if(h[0]<-70){
+      if(!compact&&h[1]===2)stats.birds=(stats.birds||0)+1
       h[0]=max(...hazards.map(a=>a[0]))+max(265,speed*1.25)+random()*90
       h[1]=floor(random()*3)
       // Reserve a dry takeoff zone before the next obstacle, even at top speed.
@@ -1175,7 +1735,7 @@ function draw(){
   c.save()
   c.translate(0,roof)
   dot(paper,124,111,66)
-  for(let i of [25,201,294]){
+  if(!compact)for(let i of [25,201,294]){
     line('#fff0c888',9,i,77+i%59,i+95,77+i%59)
     line(paper,5,i+34,69+i%59,i+70,69+i%59)
   }
@@ -1301,10 +1861,24 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,jump:play,releaseJump,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+    return {tap,pause,resize,jump:play,releaseJump,
+      snapshot:()=>structuredClone([H,stats,score,distance,lift,velocity,hazards,season,ice,bite]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,distance,lift,velocity,hazards,season,ice,bite]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
 mount({"id":"grid","name":"Квадра","color":"#78efce","icon":"🟩","hint":"Собирай сплошные ряды из падающих фигур.","action":"Стрелки двигают фигуру. Круговая стрелка поворачивает, двойная опускает до упора."},canvas=>{
-const compact=false;
-const id='grid',accent='#78efce';
+    const compact=false;
+    const id='grid',accent='#78efce';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -1321,7 +1895,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -1361,7 +1941,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -1423,6 +2005,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -1442,11 +2025,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -1513,6 +2099,7 @@ function bottom(){
 function settle(){
   for(let [i,j] of piece)board[Y+j][X+i]=color
   piecesDown++
+  if(!compact)stats.blocks=piecesDown
   score+=piece.length
   checkLines()
 }
@@ -1522,6 +2109,10 @@ function checkLines(){
   for(let y=0;y<board.length;y++)if(board[y].every(Boolean))rows.push(y)
   if(rows.length)score+=rows.length*100
   else spawn()
+  if(!compact&&rows.length){
+    stats.lines=(stats.lines||0)+rows.length
+    stats.combo=max(stats.combo||0,rows.length)
+  }
 }
 // Keep every surviving row intact, including empty cells under overhangs.
 function collapse(){
@@ -1648,10 +2239,24 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+    return {tap,pause,resize,get piece(){return rows.length?null:piece},get cell(){return min(36,(H-224)/board.length)},get column(){return X},
+      snapshot:()=>structuredClone([H,stats,score,board,piece,X,Y,color,next,timer,piecesDown,bag,rows]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,board,piece,X,Y,color,next,timer,piecesDown,bag,rows]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
 mount({"id":"flight","name":"Облачная почта","color":"#91e7ff","icon":"✉️","hint":"Пролетай между арками и собирай золотые печати.","action":"Каждое касание даёт взмах крыльев. Печать приносит два дополнительных очка."},canvas=>{
-const compact=false;
-const id='flight',accent='#91e7ff';
+    const compact=false;
+    const id='flight',accent='#91e7ff';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -1668,7 +2273,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -1708,7 +2319,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -1770,6 +2383,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -1789,11 +2403,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -1862,10 +2479,15 @@ function update(dt){
     if(abs(dx)<39&&dy>opening()-11)return end()
     if(!g[2]&&abs(dx)<15&&dy<20){
       score+=2
+      if(!compact)stats.seals=(stats.seals||0)+1
       g[2]=true
     }
     if(!g[3]&&dx< -39){
       score++
+      if(!compact){
+        stats.gates=(stats.gates||0)+1
+        if(!stats.seals)stats.clean=stats.gates
+      }
       g[3]=true
     }
     if(g[0]<-50){
@@ -1964,10 +2586,24 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+    return {tap,pause,resize,
+      snapshot:()=>structuredClone([H,stats,score,distance,altitude,velocity,gates,ready]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,distance,altitude,velocity,gates,ready]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
 mount({"id":"snake","name":"Змейка","color":"#baf576","icon":"🍎","hint":"Собирай яблоки, не врезайся в стены и собственный хвост.","action":"Веди стик или свайпай по полю. Скорость постоянная."},canvas=>{
-const compact=false;
-const id='snake',accent='#baf576';
+    const compact=false;
+    const id='snake',accent='#baf576';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -1984,7 +2620,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -2024,7 +2666,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -2086,6 +2730,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -2105,11 +2750,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -2257,6 +2905,13 @@ function update(dt){
   if(snake.includes(dest)&&(dest===food||dest!==snake[snake.length-1]))return end()
   if(dest!==food)snake.pop()
   snake.unshift(dest)
+  if(!compact){
+    stats.steps=(stats.steps||0)+1
+    const corner=[0,n-1,n*(depth-1),n*depth-1].indexOf(dest)
+    if(corner>=0)stats.mask|=1<<corner
+    if(dest===food&&(dest%n===0||dest%n===n-1||dest<n||dest>=n*(depth-1)))stats.edge=(stats.edge||0)+1
+    if(stats.mask===15&&score+(dest===food)>=20)stats.corners=4
+  }
   if(dest===food){
     score++
     if(snake.length===n*depth)return end('Поле заполнено!')
@@ -2373,10 +3028,24 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,control,arrow:i=>steer(dirs[i]),restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+    return {tap,pause,resize,control,arrow:i=>steer(dirs[i]),
+      snapshot:()=>structuredClone([H,stats,score,snake,food,direction,turns,timer,started,depth,steering]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,snake,food,direction,turns,timer,started,depth,steering]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
 mount({"id":"four","name":"Четыре в ряд","color":"#ffb2da","icon":"🤖","hint":"Собери четыре фишки в линию раньше бота.","action":"Нажми на столбец, чтобы бросить оранжевую фишку. Диагонали тоже считаются."},canvas=>{
-const compact=false;
-const id='four',accent='#ffb2da';
+    const compact=false;
+    const id='four',accent='#ffb2da';
 // The same source runs in the browser preview and inside each Telegram message.
 // mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
 const c = canvas.getContext('2d')
@@ -2393,7 +3062,13 @@ function resize(h){
 }
 const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
 let mode=0, score=0, best=0, last, frame, outcome
-try {best=+localStorage.getItem(id)||0} catch {}
+let stats={}
+if(compact||typeof arcade==='undefined'){
+  try {best=+localStorage.getItem(id)||0} catch {}
+}else best=arcade.best(id)
+function report(kind){
+  if(!compact&&typeof arcade!=='undefined')arcade.event(id,kind)
+}
 function box(color,x,y,w,h,r=0){
   c.fillStyle=color
   if(!r||!c.roundRect) c.fillRect(x,y,w,h)
@@ -2433,7 +3108,9 @@ function end(message){
   outcome=message
   mode=3
   best=max(best,score)
-  try {localStorage.setItem(id,best)} catch {}
+  if(compact||typeof arcade==='undefined'){
+    try {localStorage.setItem(id,best)} catch {}
+  }else report('finish')
 }
 function render(){
   // Direct links open on the real field, with the simulation still stopped.
@@ -2495,6 +3172,7 @@ function pause(){
     cancelAnimationFrame(frame)
     if(id==='yard')releaseJump()
     mode=2
+    report('pause')
     render()
   }
 }
@@ -2514,11 +3192,14 @@ function tap(x,y){
     }
   }else{
     if(mode!==2){
+      stats={}
       outcome=null
       score=0
       if(mode===3||H===450)reset()
     }
+    const resume=mode===2
     mode=1
+    report(resume?'resume':'start')
     last=undefined
     tick()
   }
@@ -2612,9 +3293,20 @@ function update(dt){
   falling[1]+=dt*4.5
   if(falling[1]<1)return
   board[x].push(player)
+  if(!compact&&player===1){
+    stats.moves=(stats.moves||0)+1
+    if(x===3)stats.center=(stats.center||0)+1
+  }
   falling=null
   line=match(x)||[]
   if(line.length||board.every(a=>a.length===6)){
+    if(!compact&&line.length){
+      if(player===1){
+        stats.wins=1
+        stats.diagonal=+(line[0][0]!==line[1][0]&&line[0][1]!==line[1][1])
+        stats.late=+(board.flat().length>=35)
+      }else stats.loss=1
+    }
     if(line.length)streak=player===1?streak+1:0
     score=streak
     return end(line.length?(player===1?'Победа!':'Бот победил'):'Ничья')
@@ -2698,7 +3390,29 @@ function draw(){
 }
 
 reset();render();
-return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}})
+    return {tap,pause,resize,
+      snapshot:()=>structuredClone([H,stats,score,board,player,falling,wait,line,streak]),
+      metrics:()=>({...stats,score}),
+      sync(p,save){
+        best=p.best[id]||0
+        if(mode===1)return
+        if(save){
+          const [oldH,...values]=structuredClone(save)
+          ;[stats,score,board,player,falling,wait,line,streak]=values
+          mode=2
+          if(typeof adaptHeight==='function'&&oldH!==H)adaptHeight(oldH,H)
+        }else if(mode===2){mode=0;reset()}
+        streak=p.streak;if(mode===0)score=streak;
+      },
+      restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}})
+setupHome()
+if(isApp&&launchParams.get('tgWebAppData')){
+  const initData=launchParams.get('tgWebAppData')
+  try{
+    const user=JSON.parse(new URLSearchParams(initData).get('user'))
+    connected({initData,initDataUnsafe:{user},platform:launchParams.get('tgWebAppPlatform')})
+  }catch{}
+}
 const params=new URLSearchParams(location.search)
 const selected=items.get(params.get('tgWebAppStartParam'))||items.get(params.get('game'))
 if(selected)launch({...selected,direct:true},true)
