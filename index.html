@@ -1,0 +1,2706 @@
+<!doctype html>
+<html lang="ru">
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Карманка · Игры</title>
+<script>
+// Keep the standalone gallery offline. Only Telegram launches need its bridge.
+if(location.protocol==='https:' && new URLSearchParams(location.hash.slice(1)).has('tgWebAppVersion')){
+  const bridge=document.createElement('script')
+  bridge.src='https://telegram.org/js/telegram-web-app.js?65'
+  bridge.onload=()=>connectTelegram()
+  function connectTelegram(){
+    if(document.readyState==='loading')document.addEventListener('DOMContentLoaded',connectTelegram,{once:true})
+    else initTelegram(window.Telegram?.WebApp)
+  }
+  document.head.append(bridge)
+}
+</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+button,canvas,#stage{-webkit-touch-callout:none;-webkit-user-select:none;user-select:none}
+button{touch-action:manipulation}
+:root{color-scheme:dark;--muted:#e4e6f5;--lime:#ccfa78}
+body{margin:0;color:#faf9ff;background:linear-gradient(145deg,#191638,#10112b 65%,#21153f) fixed;font:16px/1.48 -apple-system,BlinkMacSystemFont,"Segoe UI",Arial,sans-serif;min-height:100vh}
+header,main{width:min(1120px,91%);margin:auto}
+header,.brand,button,.title{display:flex;align-items:center}
+header,.title{justify-content:space-between}
+header{height:86px;border-bottom:1px solid #2a2932}
+.brand{font-size:25px;font-weight:850;letter-spacing:-1px;gap:12px}
+.brand svg{color:var(--lime);width:39px}
+button{color:#ececf2;cursor:pointer;background:#ffffff12;font-size:14px;font-family:inherit;font-weight:600;gap:9px;padding:10px 16px;border:1px solid #34343f;border-radius:22px}
+button:hover{background:#ffffff20}
+h1{font-size:clamp(34px,4.2vw,56px);line-height:1.04;letter-spacing:-.05em;margin:clamp(30px,5vh,60px) 0 32px}
+h1 span{color:var(--lime)}
+section{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:22px;padding-bottom:38px}
+article{position:relative;border:1px solid #ffffff24;background:linear-gradient(155deg,var(--scene),var(--base));border-radius:22px;overflow:hidden}
+canvas{display:block;width:100%;height:auto;cursor:pointer;touch-action:manipulation;outline-offset:-4px}
+canvas:focus-visible{outline:3px solid var(--accent)}
+.details{padding:12px 18px 16px;background:linear-gradient(180deg,var(--base),color-mix(in srgb,var(--base) 76%,#10102c))}
+.details p{color:white;margin:0}
+.title{position:absolute;inset:0 0 auto;padding:16px 18px 34px;background:linear-gradient(#0b0925c9,transparent);text-shadow:0 1px 5px #0e072db3;pointer-events:none}
+.title output{background:#12112bbd;border-radius:20px;padding:4px 10px}
+h2{font-size:clamp(19px,2.1vw,25px);letter-spacing:-.035em;margin:0;line-height:1.25}
+p{margin:9px 0 0;color:var(--muted);font-size:15px}
+output{color:var(--accent);display:flex;align-items:center;gap:6px;font-weight:650;font-size:15px}
+dialog{background:#211c45;color:inherit;border:1px solid #41414a;border-radius:22px;padding:28px;width:min(460px,92%)}
+dialog::backdrop{background:#08080dce}
+#rules button{padding:8px;float:right}
+#rules h2{margin-bottom:20px}
+#rules p{margin:16px 0}
+strong{color:white}
+@media(max-width:950px){section{gap:12px}.details{padding:14px}p{font-size:14px}}
+@media(max-width:760px){header,main{max-width:400px}section{grid-template-columns:1fr;gap:22px}header{height:70px}h1{margin:30px 0 24px}.brand{font-size:21px;gap:8px}.brand svg{width:32px}button{padding:9px 12px}.details{padding:18px}h2{font-size:23px}p{font-size:15px}}
+.cover{display:block;width:100%;padding:0;border:0;border-radius:0;background:transparent;overflow:hidden}
+.cover canvas{transition:transform .28s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){.cover:hover canvas{transform:scale(1.025)}}
+.cover:focus-visible{outline:3px solid var(--accent);outline-offset:-4px}
+#rules{max-height:85dvh}
+.in-game{overflow:hidden;overscroll-behavior:none}
+#stage{margin:0;width:100%;height:100%;height:100dvh;max-width:none;max-height:none;background:linear-gradient(var(--scene),var(--base));border:0;border-radius:0;overflow:hidden;padding:0;touch-action:none;overscroll-behavior:none}
+#stage::backdrop{background:transparent}
+#stage[open]{display:grid;place-items:center}
+#field{width:min(100%,66.66dvh);height:100%;position:relative}
+#field canvas{position:absolute;inset:0;height:100%;transform-origin:top left;outline:none;touch-action:none}
+.bar{position:absolute;top:0;left:0;right:0;z-index:1;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;padding:clamp(5px,1.5dvh,14px) 12px 0;pointer-events:none}
+.bar button{pointer-events:auto;background:#11122eb8;border:1px solid #ffffff30;color:white;padding:0;width:clamp(36px,7dvh,48px);aspect-ratio:1;justify-content:center;justify-self:start;border-radius:50%}
+.bar button:active{transform:scale(.94)}
+.bar #restart{justify-self:end}
+.bar h2{text-align:center;font-size:clamp(17px,3.2dvh,25px);text-shadow:0 1px 5px #130a36a6}
+.bar button span{display:none}
+#hint{position:absolute;bottom:max(15px,env(safe-area-inset-bottom));left:50%;transform:translateX(-50%);z-index:1;width:max-content;max-width:92%;padding:8px 14px;border-radius:20px;text-align:center;font-size:clamp(12px,1.9dvh,16px);font-weight:600;background:#11122ea6;color:#fff;pointer-events:none}
+#hint:empty,#field canvas:not([data-mode="1"])~#hint{display:none}
+@media(max-height:500px){
+ .bar{padding:3px 5px 0}
+ .bar h2{font-size:14px}
+ .bar button{width:30px}
+ #hint{display:none}
+}
+</style>
+<header>
+  <div class="brand"><svg viewBox="0 0 36 28" fill="currentColor" aria-hidden="true"><path d="M7 2h22v3h3v5h2v6h2v9h-3v2h-6v-3h-3v-4H12v4H9v3H3v-2H0v-9h2v-6h2V5h3Z"/><path fill="#101015" d="M9 7h3v3h3v3h-3v3H9v-3H6v-3h3zm12 5h4v4h-4zm5-5h4v4h-4z"/></svg>Карманка</div>
+  <button id="help"><svg width="20" height="18" viewBox="0 0 20 18" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="1" y="2.5" width="18" height="13" rx="3"/><path d="M4 6h2m1 0h2m2 0h2m1 0h2M4 9h2m1 0h2m2 0h2m1 0h2M6 12h8"/></svg>Как играть</button>
+</header>
+<main><h1>Выбери игру<span>.</span></h1><section></section></main>
+<dialog id="rules">
+  <form method="dialog"><button aria-label="Закрыть"><svg width="18" height="18" stroke="currentColor" stroke-width="2"><path d="m3 3 12 12M3 15 15 3"/></svg></button></form>
+  <h2>Как играть</h2>
+  <p><strong>Лунная башня</strong><br>Нажми слева или справа либо используй ← и → для прыжка на выбранную сторону. Пробел меняет сторону. Меч побеждает одного монстра, от шипов он не спасёт. Запасной меч останется на уступе. Подбери крылья и нажми круглую кнопку внизу или W, чтобы взлететь на три этажа. Кристалл даёт 15 очков.</p>
+  <p><strong>Через дворы</strong><br>Нажми на экран или пробел, чтобы прыгнуть. Удерживай, чтобы прыгнуть дальше. Под низкими голубями пробегай по земле. Зимой на голубых участках льда оттолкнуться не получится.</p>
+  <p><strong>Квадра</strong><br>← и → двигают фигуру, ↑ поворачивает, ↓ или пробел сбрасывает. Слева под полем — движение, справа — поворот и сброс. Полный горизонтальный ряд исчезает и приносит 100 очков. Ряды над ним опускаются целиком.</p>
+  <p><strong>Облачная почта</strong><br>Касание или пробел — взмах крыльев. Пролети сквозь арку и получи очко. Золотая печать даёт ещё два.</p>
+  <p><strong>Змейка</strong><br>Нажимай на стик или веди его в нужную сторону, не отрывая палец. Можно также свайпать по полю или нажимать стрелки на клавиатуре. Яблоко удлиняет змейку. Скорость постоянная. Избегай стен и хвоста.</p>
+  <p><strong>Четыре в ряд</strong><br>Нажми на столбец или клавишу от 1 до 7. Собери четыре оранжевые фишки по горизонтали, вертикали или диагонали. Рекорд — лучшая серия побед над ботом.</p>
+  <p><strong>Пауза и выход</strong><br>Нажми P или кнопку паузы на поле. Esc возвращает в меню. Незаконченную игру можно продолжить до перезагрузки страницы.</p>
+</dialog>
+<dialog id="stage" aria-labelledby="playing">
+  <div id="field">
+  <div class="bar">
+    <button id="leave" aria-label="Все игры"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M17 10H3m6-6-6 6 6 6"/></svg><span>Все игры</span></button>
+    <h2 id="playing"></h2>
+    <button id="restart" aria-label="Начать заново" title="Начать заново"><svg width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M3 9a7 7 0 1 1 1 5M3 3v6h6"/></svg></button>
+  </div>
+
+  <div id="hint"></div>
+  </div>
+</dialog>
+<script>
+const $=q=>document.querySelector(q)
+const dialog=$('#rules'),stage=$('#stage'),field=$('#field')
+let active,animating=false,telegram
+const items=new Map()
+function initTelegram(app){
+  if(!app)return
+  telegram=app
+  app.ready()
+  app.expand()
+  if(app.isVersionAtLeast('6.1')){
+    app.BackButton.onClick(closeGame)
+    if(active)app.BackButton.show()
+  }
+  if(app.isVersionAtLeast('7.7'))app.disableVerticalSwipes()
+  app.onEvent('deactivated',()=>active?.api.pause())
+}
+$('#help').onclick=()=>dialog.showModal()
+const themes={
+  tower:['#151549','#302352'],yard:['#ff8964','#49445a'],
+  grid:['#122439','#0e192c'],flight:['#3084c4','#22668c'],
+  snake:['#123c37','#103532'],four:['#231b4e','#503895']
+}
+function theme(el,game){
+  el.style.setProperty('--accent',game.color)
+  el.style.setProperty('--scene',themes[game.id][0])
+  el.style.setProperty('--base',themes[game.id][1])
+}
+const hints={
+  yard:'Удерживай, чтобы прыгнуть дальше',
+  four:'Нажми на столбец, чтобы сделать ход'
+}
+function fit(){
+  if(!active)return
+  const b=field.getBoundingClientRect()
+  if(b.width&&b.height)active.api.resize(Math.round(360*b.height/b.width))
+}
+new ResizeObserver(fit).observe(field)
+async function transition(reverse){
+  animating=true
+  const {cover,canvas}=active
+  const a=cover.getBoundingClientRect(),b=canvas.getBoundingClientRect()
+  const transform='translate('+(a.left-b.left)+'px,'+(a.top-b.top)+'px) scale('+(a.width/b.width)+','+(a.height/b.height)+')'
+  const options={duration:matchMedia('(prefers-reduced-motion: reduce)').matches?0:reverse?230:380,
+    easing:reverse?'ease-in':'cubic-bezier(.2,.8,.2,1)',direction:reverse?'reverse':'normal',fill:'both'}
+  const animations=[canvas.animate([{transform},{transform:'none'}],options)]
+  for(let el of stage.querySelectorAll('.bar,#hint'))
+    animations.push(el.animate([{opacity:0},{opacity:1}],options))
+  await Promise.allSettled(animations.map(a=>a.finished))
+  for(let a of animations)a.cancel()
+  animating=false
+}
+async function launch(item,direct=false){
+  if(active)return
+  active=item
+  const {game,canvas,api}=item
+  $('#playing').textContent=game.name
+  $('#hint').textContent=hints[game.id]||''
+  theme(stage,game)
+  field.prepend(canvas)
+  document.body.classList.add('in-game')
+  stage.showModal()
+  fit()
+  canvas.focus({preventScroll:true})
+  if(telegram?.isVersionAtLeast('6.1'))telegram.BackButton.show()
+  if(!direct){
+    await transition(false)
+    api.tap(180,405)
+  }
+}
+async function closeGame(){
+  if(!active||animating)return
+  const {api,cover,update,direct,canvas}=active
+  api.pause()
+  update()
+  if(!direct)await transition(true)
+  if(telegram?.isVersionAtLeast('6.1'))telegram.BackButton.hide()
+  stage.close()
+  active=null
+  canvas.remove()
+  document.body.classList.remove('in-game')
+  cover.focus({preventScroll:true})
+}
+$('#leave').onclick=closeGame
+stage.oncancel=e=>{e.preventDefault();closeGame()}
+$('#restart').onclick=()=>{
+  if(!active||animating)return
+  active.api.restart()
+  active.canvas.focus({preventScroll:true})
+}
+function mount(game,init){
+  const card=document.createElement('article')
+  theme(card,game)
+  card.innerHTML='<button class="cover" aria-label="Играть в '+game.name+'"><canvas width="720" height="900"></canvas></button><div class="details"><div class="title"><h2>'+game.name+'</h2><output title="Личный рекорд"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M6 3H18V9A6 6 0 0 1 6 9ZM6 5H2V7Q2 12 7 12M18 5H22V7Q22 12 17 12M12 15V20M8 21H16"/></svg><span></span></output></div><p>'+game.hint+'</p></div>'
+  $('section').append(card)
+  const cover=card.querySelector('.cover'),art=cover.querySelector('canvas'),result=card.querySelector('span')
+  const canvas=art.cloneNode()
+  canvas.tabIndex=0
+  canvas.setAttribute('aria-label',game.name)
+  const api=init(canvas)
+  const artContext=art.getContext('2d')
+  const poster=art.cloneNode()
+  poster.getContext('2d').drawImage(canvas,0,0)
+  // Register each thumb independently on press. Releasing it must not trigger a second move.
+  const pressed=new Set()
+  let steeringPointer=null
+  function point(e){
+    const b=canvas.getBoundingClientRect()
+    return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*canvas.height/(2*b.height)]
+  }
+  function release(e){
+    if(steeringPointer===e.pointerId){
+      api.control(e.type==='pointerup'&&api.mode===1?'up':'cancel',...point(e))
+      steeringPointer=null
+    }
+    return pressed.delete(e.pointerId)
+  }
+  canvas.addEventListener('pointerdown',e=>{
+    e.preventDefault()
+    if(animating)return
+    canvas.focus({preventScroll:true})
+    const [x,y]=point(e)
+    if(api.mode!==1)return
+    if(game.id==='grid'&&y>=canvas.height/2-100){
+      pressed.add(e.pointerId)
+      canvas.setPointerCapture(e.pointerId)
+      api.tap(x,y)
+    }
+    if(api.control&&y>=112){
+      pressed.add(e.pointerId)
+      canvas.setPointerCapture(e.pointerId)
+      if(steeringPointer===null){
+        steeringPointer=e.pointerId
+        api.control('down',x,y)
+      }
+    }
+  })
+  canvas.addEventListener('pointermove',e=>{
+    if(e.pointerId===steeringPointer&&api.mode===1)api.control('move',...point(e))
+  })
+  canvas.addEventListener('pointercancel',release)
+  canvas.addEventListener('lostpointercapture',release)
+  canvas.addEventListener('blur',()=>{
+    if(steeringPointer!==null)api.control('cancel')
+    steeringPointer=null
+  })
+  canvas.addEventListener('contextmenu',e=>e.preventDefault())
+  canvas.addEventListener('pointerup',e=>{
+    if(release(e)||animating)e.stopImmediatePropagation()
+  },true)
+  function update(){
+    artContext.drawImage(poster,0,0)
+    result.textContent=api.best
+    const suspended=api.mode===2
+    cover.setAttribute('aria-label',(suspended?'Продолжить игру ':'Играть в ')+game.name)
+    if(suspended){
+      artContext.fillStyle=game.color
+      artContext.fillRect(216,770,288,64)
+      artContext.fillStyle='#141421'
+      artContext.textAlign='center'
+      artContext.font='bold 39px sans-serif'
+      artContext.fillText('Продолжить',360,814)
+    }
+  }
+  update()
+  const item={game,canvas,cover,api,update}
+  items.set(game.id,item)
+  cover.onclick=()=>launch(item)
+  if(game.id==='yard'){
+    canvas.onkeyup=e=>api.releaseJump(e.code)
+    canvas.onblur=()=>api.releaseJump()
+  }
+  canvas.onkeydown=e=>{
+    if(game.id==='tower'&&e.code==='KeyW'){
+      if(!animating&&!e.repeat&&api.mode===1)api.useWings()
+      return
+    }
+    if(!['ArrowLeft','ArrowUp','ArrowRight','ArrowDown','Enter','Space','KeyP'].includes(e.code)&&!/^[1-7]$/.test(e.key))return
+    e.preventDefault()
+    if(animating||e.repeat&&!(game.id==='grid'&&['ArrowLeft','ArrowRight'].includes(e.code)))return
+    if(e.code==='KeyP'){
+      if(api.mode===1)api.pause()
+      else if(api.mode===2)api.tap(180,400)
+      return
+    }
+    const n=['ArrowLeft','ArrowUp','ArrowRight','ArrowDown'].indexOf(e.code)
+    if(api.mode!==1){api.tap(180,405);return}
+    if(game.id==='yard'){
+      api.jump(e.code)
+    }else if(game.id==='snake'){
+      if(n>=0)api.arrow(n)
+    }else if(game.id==='grid'){
+      api.tap([43,244,116,317][n<0?3:n],canvas.height/2-59)
+    }else if(game.id==='four'){
+      if(/^[1-7]$/.test(e.key))api.tap(42+(+e.key-1)*46,265)
+    }else if(!/^[1-7]$/.test(e.key)){
+      api.tap(n<0?(game.id==='tower'?180:300):57+n*82,200)
+    }
+  }
+}
+window.onblur=()=>active?.api.pause()
+mount({"id":"tower","name":"Лунная башня","color":"#d3b3ff","icon":"🏰","hint":"Нажимай слева или справа, чтобы прыгать по уступам.","action":"Меч спасает от одного монстра. Кнопка с крыльями поднимает на три этажа."},canvas=>{
+const compact=false;
+const id='tower',accent='#d3b3ff';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+// World height is independent of the scrolling camera.
+// Two slots per floor: gap, stone, crystal, bat, spikes, slime, sword or wings.
+// A third flag marks a patrolling lantern above two clear platforms.
+const pitch=146, left=73, right=287, SWORD=6, WINGS=7
+let sword, wings, flight, nextSword, nextWings
+let height, hero, travel, side, feet, speed, levels, source, target, vertical, queued, highest, clock
+function reset(){
+  height=travel=vertical=highest=queued=clock=0
+  sword=wings=false
+  flight=null
+  nextSword=30
+  nextWings=50
+  side=1
+  hero=left
+  feet=0
+  speed=182
+  levels=[[1,0],[0,2],[3,1],[2,4],[1,1,true],[5,2]]
+}
+function newLevel(){
+  const i=levels.length
+  let tile=random()<.58?2:1
+  if(i>=nextWings){
+    tile=WINGS
+    nextWings=i+70+floor(random()*36)
+  }else if(i>=nextSword){
+    tile=SWORD
+    nextSword=i+40+floor(random()*21)
+  }else if(!levels[i-1][2]&&random()<.24)return [1,1,true]
+  let pair=[tile,[0,0,1,3,4,5][floor(random()*6)]]
+  return random()<.5?pair:pair.reverse()
+}
+function patrol(i,t=clock){
+  return 180+107*sin(t*2.15+i)
+}
+function danger(i,x){
+  return levels[i]?.[2]&&abs(x-patrol(i))<22
+}
+function defeat(i,slot){
+  if(!sword)return end()
+  sword=false
+  levels[i][slot]=slot===2?false:1
+}
+function land(i,lane){
+  const level=levels[i],tile=level[lane]
+  feet=i*pitch
+  hero=lane?right:left
+  travel=vertical=0
+  if(tile===4)return end()
+  if(tile===3||tile===5)defeat(i,lane)
+  else if(danger(i,hero))defeat(i,2)
+  if(mode===3)return
+  if(i>highest){score+=10*(i-highest);highest=i}
+  if(tile===2){score+=15;level[lane]=1}
+  if(tile===SWORD&&!sword){sword=true;level[lane]=1}
+  if(tile===WINGS&&!wings){wings=true;level[lane]=1}
+  if(queued){play(queued);queued=0}
+}
+function fly(){
+  if(!wings||flight)return
+  const i=Math.round(feet/pitch)+3
+  while(levels.length<=i)levels.push(newLevel())
+  const level=levels[i]
+  // Land away from the lantern at the end of the flight.
+  const lane=level[2]?+(patrol(i,clock+.8)<180):+(!level[0]||level[0]>=3&&level[0]<=5)
+  flight={i,lane,start:feet,x:hero,t:0}
+  wings=false
+  queued=travel=vertical=0
+}
+function play(x,y){
+  if(flight)return
+  if(wings&&(x-180)**2+(y-H+75)**2<=36**2)return fly()
+  const goal=x===180?360-(travel?target:hero):x<180?left:right
+  if(travel){
+    if(travel>.15)queued=goal
+    return
+  }
+  travel=.001
+  vertical=1680
+  source=hero
+  target=goal
+  side=goal===source?(hero<180?1:-1):Math.sign(goal-source)
+}
+function update(dt){
+  clock+=dt
+  speed=min(252,speed+dt*.54)
+  height+=speed*dt
+  const old=feet
+  if(flight){
+    const f=flight
+    f.t=min(1,f.t+dt/.8)
+    const t=f.t*f.t*(3-2*f.t)
+    feet=f.start+(f.i*pitch-f.start)*t
+    hero=f.x+((f.lane?right:left)-f.x)*t
+    if(f.t===1){
+      flight=null
+      land(f.i,f.lane)
+    }
+  }else if(travel){
+    travel+=dt
+    feet+=vertical*dt-4000*dt*dt
+    vertical-=8000*dt
+    hero=source+(target-source)*min(1,travel/.285)
+    if(vertical<0){
+      const i=floor(old/pitch)
+      if(i>=0&&feet<=pitch*i){
+        const lane=target>180?1:0, tile=levels[i]?.[lane]
+        if(tile)land(i,lane)
+      }
+    }
+  }else if(danger(feet/pitch,hero))defeat(feet/pitch,2)
+  // Keep the next floor in view without pinning the player during takeoff.
+  height=max(height,feet-110)
+  if(!flight&&height-feet>176)return end()
+  while(levels.length*pitch<height+H+40)levels.push(newLevel())
+  let gone=floor((height-190)/pitch)
+  if(gone>=0)levels[gone]=null
+}
+function relic(type,x,y,k=1){
+  c.save()
+  c.translate(x,y)
+  c.scale(k,k)
+  if(type===SWORD){
+    c.rotate(.52)
+    box('#ffb242',-2,5,4,10)
+    shape('#8ddaff',-4,5,-4,-10,0,-16,4,-10,4,5)
+    shape(white,-4,4,-4,-10,0,-16,0,4)
+    box('#ffe171',-9,3,18,4,2)
+    dot('#ff5472',0,5,2)
+  }else{
+    for(let i=0;i<2;i++){
+      c.scale(-1,1)
+      shape('#60d4ff',1,10,1,-1,18,-11,14,1,9,7)
+      shape(white,1,5,2,-3,19,-12,16,-5,9,-1,15,-2,11,3,5,5)
+    }
+  }
+  c.restore()
+}
+function draw(){
+  sky('#151549','#a556bb','#ff9f87')
+  for(let i=1;i<63;i++){
+    let x=i*149%360,y=i*i*31%(H-175)
+    box(white,x,y,i%3+1,2)
+    if(i%7===0){
+      box(white,x-3,y,9,2)
+      box(white,x,y-4,2,10)
+    }
+  }
+  for(let r of [85,69,55])dot(r===55?'#fff5cd':'#ffeba922',202,107+(H-450)*.33,r)
+  c.save()
+  c.translate(0,H-450)
+  for(let [x,y] of [[85,90],[245,136],[110,149]]){
+    box('#edb7ec88',x-24,y,88,5)
+    box('#edb7ec66',x+8,y-5,33,5)
+  }
+  for(let i=0;i<8;i++){
+    let x=i*64
+    shape('#774696',x-106,361,x,178+i*29%85,x+92,361)
+  }
+  // Hilltop citadel
+  if(!compact)for(let [x,y,w] of [[235,167,35],[278,220,23],[204,210,21],[172,246,16]]){
+    box('#422a74',x-w/2,y,w,212)
+    box('#633980',x-w/2,y,w/3,150)
+    shape('#332260',x-w/2-6,y,x,y-w*1.6,x+w/2+6,y)
+    box(ink,x-1,y-w*1.6-22,2,26)
+    shape('#ff4764',x,y-w*1.6-22,x-28,y-w*1.6-16,x,y-w*1.6-10)
+    for(let i=0;i<4;i++)box('#ffca70',x-3,y+10+i*26,5,11,2)
+  }
+  shape('#302352',0,300,75,336,181,292,264,271,360,260,360,450,0,450)
+  for(let i=0;i<27;i++){
+    let x=i*15,y=362+i*37%91
+    shape(ink,x-32,450,x,y-75,x+32,450)
+  }
+  c.restore()
+  if(mode)box('#10093477',0,0,360,H)
+  function gem(x,y){
+    dot('#ffb40044',x,y,19)
+    shape('#ffad29',x-11,y,x,y-15,x+11,y,x,y+15)
+    shape('#ffff98',x-11,y,x,y-15,x+4,y,x,y+9)
+  }
+  function ledge(y,tile){
+    if(!tile||y<-20||y>H+58)return
+    box(ink,34,y,76,15,4)
+    for(let i=38;i<100;i+=24)box('#6f578d',i,y+5,21,7,2)
+    box('#487665',36,y,74,6,4)
+    box('#a2ed9e',36,y,74,3,2)
+    if(tile===2)gem(left,y-24+3*sin(height*.04))
+    if(tile>=SWORD){
+      let cy=y-26+3*sin(clock*5)
+      dot(ink,left,cy,19)
+      relic(tile,left,cy)
+    }
+    if(tile===4){
+      for(let x=44;x<97;x+=19){
+        shape('#fff2ed',x,y,x+10,y-20,x+20,y)
+        shape('#dd3469',x+9,y,x+10,y-20,x+20,y)
+      }
+    }
+    if(tile===5){
+      const wobble=sin(clock*6),green='#93eb62'
+      c.save()
+      c.translate(left,y)
+      c.scale(1-.07*wobble,1+.1*wobble)
+      dot(ink,0,-17,17)
+      box(ink,-20,-16,40,16,8)
+      dot(green,0,-17,15)
+      box(green,-18,-16,36,14,7)
+      if(!compact){
+        box('#57ba51',-16,-10,32,8,4)
+        dot('#dcffa8',-7,-25,3)
+        dot('#dcffa8',-2,-28,1.5)
+        box(ink,-6,-12,12,7,3)
+        shape('#ff788e',-4,-6,0,-9,4,-6)
+      }
+      for(let i=0;i<2;i++){
+        c.scale(-1,1)
+        shape(ink,3,-16,11,-22,10,-15,6,-14)
+        if(!compact)shape(white,2,-11,5,-11,3,-8)
+      }
+      c.restore()
+    }
+    if(tile===3){
+      c.save()
+      c.translate(left,y-22+3*sin(clock*8))
+      c.scale(.8,.8)
+      let wing=-13+12*sin(clock*23)
+      for(let i=0;i<2;i++){
+        c.scale(-1,1)
+        shape('#fe3364',6,0,32,wing-7,26,wing+13,17,wing+9,9,10)
+        shape(ink,0,-8,10,-16,11,0,7,10,0,14)
+      }
+      dot(ink,0,0,12)
+      for(let x of [-5,5])dot('#ffe762',x,-2,2.5)
+      c.restore()
+    }
+  }
+  for(let s of [0,1]){
+    c.save()
+    if(s){c.translate(360,0);c.scale(-1,1)}
+    box(ink,0,0,44,H)
+    for(let i=-1;i<H/30+1;i++){
+      let y=i*30+height%30
+      box('#483366',0,y,40,27)
+      box('#806096',34,y,6,27)
+      box('#5a427a',0,y,34,4)
+      box('#2c214d',12+((i-floor(height/30))&1)*10,y,3,27)
+    }
+    for(let y=height%300-240;y<H;y+=300){
+      box(ink,30,y,18,30)
+      dot('#ff842b33',39,y-12,32)
+      shape('#ff552d',27,y,31,y-27,36,y-18,43,y-40,52,y-10,49,y)
+      shape('#ffe985',32,y,41,y-24,46,y)
+    }
+    if(mode){
+      for(let i=max(0,floor((height-180)/pitch));i<levels.length;i++)
+        ledge(H-170+height-i*pitch,levels[i]?.[s])
+    }else{
+      ledge(s?275:310,s?3:1)
+      if(s)ledge(145,1)
+    }
+    c.restore()
+  }
+  if(mode){
+    for(let i=max(0,floor((height-180)/pitch));i<levels.length;i++){
+      if(!levels[i]?.[2])continue
+      let x=patrol(i), y=H-170+height-i*pitch-18
+      for(let j=0;j<4;j++)dot('#ffa55288',patrol(i,clock-j*.05),y,8-j)
+      dot('#ff543a55',x,y,20)
+      dot('#ff593b',x,y,13)
+      shape('#ff9a37',x-11,y,x-5,y-23,x,y-13,x+9,y-20,x+11,y)
+      dot('#ffec8c',x,y,9)
+      for(let d of [-4,4])box(ink,x+d-1,y-3,3,6)
+    }
+  }
+  if(mode===1&&!travel&&highest===0&&height<120){
+    box(ink,177,H-91,132,34,17)
+    label('Жми справа →',243,H-69,15,accent)
+  }
+  if(wings&&mode===1){
+    dot('#9df5ff',180,H-75,32)
+    dot('#342568',180,H-75,29)
+    relic(WINGS,180,H-82,1.2)
+    label('+3',180,H-56,15)
+  }
+  if(flight)relic(WINGS,hero,H-170+height-feet-21,2.4+.3*sin(clock*30))
+  if(!mode)for(let [x,y] of [[80,144],[108,116],[136,88]])gem(x,y)
+  c.save()
+  c.translate(mode?hero:161,mode?H-170+height-feet-20:226)
+  let k=mode?1.54:5
+  c.scale(k*side,k)
+  let red='#ff354c',shade='#9b2550',steel='#8ea4cd',light='#ebfaff'
+  // Scarf, plume, visor and articulated boots
+  let f=sin(clock*18)*2
+  shape(shade,-3,0,-12,-4,-20,f-3,-26,f-6,-24,f,-27,f+2,-17,f+2,-11,0,-3,5)
+  shape(red,-3,0,-12,-5,-20,f-4,-26,f-7,-23,f-2,-12,-2,-4,3)
+  box(shade,-12,-14,13,5)
+  box(red,-10,-16,11,5)
+  box(red,-15,-13,6,5)
+  box(ink,-7,-9,14,12,3)
+  box(steel,-6,-10,12,11,3)
+  box(light,-4,-10,8,7,2)
+  box(ink,-3,-6,11,6)
+  box('#ffdc56',2,-5,2,2)
+  box(steel,-2,-3,10,5)
+  for(let i=0;i<3;i++)box(ink,i*2,-2,1,3)
+  box(light,-7,-7,15,2)
+  box(ink,-6,2,11,8)
+  box(steel,-4,3,8,5)
+  for(let i of [-1,1]){
+    let z=i*(travel||!mode?2:0)
+    box(ink,i*6-2,4-z,5,4)
+    box(light,i*6-2,3-z,4,3)
+    box(ink,i*4-2,9-z,6,4)
+    box(steel,i*4-2,9-z,5,2)
+  }
+  box(red,-7,1,13,3)
+  if(sword)relic(SWORD,12,-2,.87)
+  c.restore()
+}
+
+reset();render();
+return {tap,pause,resize,useWings:fly,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+mount({"id":"yard","name":"Через дворы","color":"#ffb56f","icon":"🕊","hint":"Перепрыгивай баки и заборы. Зимой на льду прыгать нельзя.","action":"Нажми для прыжка. Удерживай, чтобы прыгнуть дальше. Под низким голубем пробегай без прыжка."},canvas=>{
+const compact=false;
+const id='yard',accent='#ffb56f';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+let distance, lift, velocity, hazards, season, ice, bite, boost, jumpingWith
+const seasons=['Лето','Осень','Зима','Весна']
+function reset(){
+  distance=velocity=lift=season=bite=boost=0
+  jumpingWith=null
+  hazards=[[400,0],[735,1],[1080,2]]
+  ice=[]
+}
+function slippery(){
+  return !lift&&season===2&&ice.some(x=>abs(x-distance)<=34)
+}
+function play(source){
+  if(lift||velocity>0||slippery())return
+  velocity=540
+  jumpingWith=source
+  boost=source==null?0:.28
+}
+function releaseJump(source){
+  if(source===undefined||source===jumpingWith){
+    boost=0
+    if(source!=null)jumpingWith=null
+    return true
+  }
+}
+function cadence(speed){
+  return .54+.48*(1-Math.exp(-(speed-196)/50))
+}
+function update(dt){
+  let speed=min(370,196+distance*.013)
+  distance+=dt*speed
+  season=floor(distance/2000)%4
+  if(!lift&&!slippery())bite=(bite+dt*cadence(speed))%1
+  // Only the first 280 ms of a held jump offset gravity. No auto-jump on landing.
+  if(lift||velocity>0){
+    const held=min(dt,boost)
+    boost-=held
+    velocity+=840*held-1500*dt
+    lift=max(0,lift+dt*velocity)
+    if(!lift)velocity=0
+  }
+  ice=ice.filter(x=>x>distance-130)
+  for(let h of hazards){
+    h[0]-=dt*speed
+    if(abs(h[0]-72)<(h[1]===1?33:27)&&(h[1]===2?lift>28:lift<(h[1]?53:45)))return end()
+    if(h[0]<-70){
+      h[0]=max(...hazards.map(a=>a[0]))+max(265,speed*1.25)+random()*90
+      h[1]=floor(random()*3)
+      // Reserve a dry takeoff zone before the next obstacle, even at top speed.
+      let at=distance+h[0]-72
+      let patch=at-34-.42*min(370,196+at*.013)
+      if(patch%8000>4340&&patch%8000<5840&&ice.every(x=>patch-x>580))
+        ice.push(patch)
+    }
+  }
+  score=floor(distance/10)
+}
+const skin='#ffb17a', suit='#28324b', paper='#fff0c7', red='#ef4732'
+function line(color,w,...p){
+  c.strokeStyle=color
+  c.lineWidth=w
+  c.lineCap=c.lineJoin='round'
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.stroke()
+}
+function dude(x,y,k){
+  c.save()
+  c.translate(x,y)
+  c.scale(k,k)
+  let slide=slippery()
+  if(slide){
+    for(let i=0;i<3;i++)line('#bffaff',2,-47+i*7,-9+i*4,-28,-9+i*4)
+    c.rotate(-.16)
+  }
+  let a=slide ? .76 : lift||!mode ? 1 : sin(distance/19)
+  let eat=!lift&&!slide
+  let reach=!mode ? .7 : eat ? max(0,min(1,(.23-abs(bite-.3))*7)) : 0
+  function limb(w,...p){
+    line(ink,w+4,...p)
+    line(suit,w,...p)
+    line(white,1.3,...p)
+  }
+  // Opposite arms and legs, bent knees and heels
+  for(let i of [-1,1]){
+    let stride=i*a, foot=19*stride-4, base=-6-abs(stride)*7+min(stride,0)*5
+    if(mode&&!lift)base=-5-(slide?0:max(0,i*cos(distance/19))*15)
+    limb(9,-3,-30,4+12*stride,-17-abs(a)*7,foot,base)
+    line(ink,9,foot,base,foot+7,base+1)
+    line(white,2,foot-3,base+3,foot+11,base+4)
+    if(i===1){
+      limb(6,3,-47,9,-35,19,-37)
+      dot(skin,19,-37,4)
+      shape(paper,13,-44,27,-44,20,-28)
+      line(ink,3,15,-44,25,-44)
+      for(let j=16;j<=24;j+=4)dot(ink,j,-46+j%3,1.35)
+      line('#c88347',1.5,17,-39,23,-39)
+      dot(skin,18,-35,2.7)
+      limb(17,-4,-34,3,-49)
+      line(red,4,-3,-53,11,-51)
+      let hand=3-20*a
+      if(eat)continue
+      limb(7,0,-49,-8-6*a,-43+4*a,hand,-34)
+      dot(ink,hand,-32,5)
+      dot(skin,hand,-32,3.7)
+    }
+  }
+  box(ink,0,-73,21,21,7)
+  box(skin,4,-70,15,17,5)
+  dot(skin,3,-60,3)
+  shape(skin,17,-65,23,-60,17,-59)
+  let jaw=eat&&bite>.36&&bite<.66?sin(bite*57):0
+  line(ink,1.5,14,-56+jaw,18,-57)
+  line(ink,2,12,-65,18,-64)
+  dot(ink,16,-62,1.2)
+  dot(ink,7,-73,11)
+  box(red,-3,-83,19,14,7)
+  line(ink,6,-5,-69,25,-73)
+  line(red,3,-5,-70,24,-74)
+  line(paper,2,5,-76,9,-77)
+  if(eat){
+    // Paper cone of seeds. The free hand lifts a pinch to the mouth.
+    let hx=19-reach, hy=-44-12*reach
+    limb(6,0,-49,5,-34-5*reach,hx,hy)
+    dot(skin,hx,hy,3.8)
+    if(bite<.28)line(ink,2,hx+1,hy-2,hx+4,hy-4)
+    if(bite>.58&&bite<.9){
+      let t=(bite-.58)*3
+      let u=20+30*t, v=-56-30*t+78*t*t
+      line(ink,1.6,u,v,u+4,v-2)
+    }
+  }
+  c.restore()
+}
+function bird(x,y,k){
+  c.save()
+  c.translate(x,y)
+  c.scale(k,k)
+  let w=mode?sin(distance/18+x*.01)*15:-18
+  line(ink,6,2,3,22,-3)
+  line('#8795ab',12,-6,2,6,3)
+  line('#286478',10,-7,0,-10,-6)
+  dot(suit,-10,-7,6)
+  dot('#ffbd4d',-12,-8,1.5)
+  shape('#e26f32',-16,-8,-22,-5,-15,-4)
+  shape(ink,-4,1,4,w,21,w*1.3,10,3)
+  shape('#becada',-4,0,6,w,14,w,6,2)
+  c.restore()
+}
+function barrier(x,type){
+  if(type===2)return bird(x,238,1)
+  c.save()
+  c.translate(x,345)
+  if(type){
+    for(let y of [-40,-16])box('#7f382b',-30,y,60,8)
+    for(let i=-22;i<25;i+=14){
+      box(ink,i-6,-54,13,54)
+      shape('#bf5c38',i-5,0,i-5,-51,i,-57,i+5,-52,i+5,0)
+      line('#ffa563',2,i-3,-49,i-3,-8)
+      dot(ink,i,-38,1.6)
+    }
+  }else{
+    for(let i of [-12,12])dot(ink,i,-4,5)
+    box(ink,-18,-47,36,41,4)
+    box('#28635c',-16,-46,32,37,3)
+    box('#54a77a',-14,-42,21,31)
+    box(ink,-22,-50,44,9,3)
+    box('#90d779',-20,-48,40,4)
+    line(paper,2,-9,-22,-4,-32,2,-22,-9,-22)
+  }
+  c.restore()
+}
+// Blend around each 200-point boundary, including the wrap from spring to summer.
+function weather(){
+  const phase=max(0,distance-180)
+  const from=floor(phase/2000)%4, to=(from+1)%4
+  const t=max(0,(phase%2000-1640)/360)
+  const mix=t*t*(3-2*t)
+  function tint(...colors){
+    const a=colors[from],b=colors[to]
+    if(!mix||a===b)return a
+    const rgb=[1,3,5].map(i=>{
+      const channel=v=>parseInt(v.slice(i,i+2),16)
+      return Math.round(channel(a)*(1-mix)+channel(b)*mix)
+    })
+    return 'rgb('+rgb+')'
+  }
+  return {from,to,mix,tint}
+}
+function draw(){
+  const {from,to,mix,tint}=weather()
+  const cold=(warm,snow)=>tint(warm,warm,snow,warm)
+  let extra=H-450, rise=extra*.54, roof=extra*.27
+  sky(tint('#ff8964','#c17967','#759aca','#64bdd9'),cold('#ffe7a0','#e1fbff'),'#fff8dc')
+  c.save()
+  c.translate(0,roof)
+  dot(paper,124,111,66)
+  for(let i of [25,201,294]){
+    line('#fff0c888',9,i,77+i%59,i+95,77+i%59)
+    line(paper,5,i+34,69+i%59,i+70,69+i%59)
+  }
+  if(!compact)for(let i=0;i<10;i++){
+    let x=i*56-distance*.09%560
+    if(x<-56)x+=560
+    box('#d38a74',x,120+i*43%119,55,230+roof)
+  }
+  const facade=cold('#bc8370','#839cb6'), roofColor=cold(suit,'#ffffff')
+  for(let i=0;i<5;i++){
+    let x=i*110-distance*.2%550
+    if(x<-110)x+=550
+    if(x>362)continue
+    let y=133+i*53%95
+    box('#657082',x,y,105,200+roof)
+    box(facade,x,y,78,190+roof)
+    box('#f5b571',x,y,5,190+roof)
+    box(roofColor,x-2,y,109,5)
+    for(let j=0;j<20+floor(roof/30)*4;j++){
+      let u=x+9+j%4*24,v=y+13+floor(j/4)*30
+      box(j%7?suit:paper,u,v,13,17)
+      box('#ffcc8a',u-2,v+17,17,2)
+    }
+  }
+  c.restore()
+  c.save()
+  c.translate(0,rise)
+  const foliage=tint('#42605b','#e57938','#e4faff','#a3cc74')
+  const shade=tint('#233e48','#894336','#53708a','#258973')
+  for(let i=0;i<20;i++){
+    let x=i*29-distance*.5%580
+    if(x<-42)x+=580
+    dot(foliage,x,303,23+i%4*7)
+    dot(shade,x+11,321,32)
+  }
+  if(!compact){
+    let pole=300-distance*.55%550
+    box(suit,pole,34-roof,8,309+roof)
+    box(suit,pole-23,49-roof,54,5)
+    for(let i of [0,15]){
+      c.beginPath()
+      c.moveTo(pole-550,41+i-roof)
+      c.quadraticCurveTo(pole-220,132+i-roof,pole,41+i-roof)
+      c.quadraticCurveTo(pole+190,132+i-roof,pole+550,41+i-roof)
+      c.strokeStyle=suit
+      c.lineWidth=2
+      c.stroke()
+    }
+  }
+  for(let [s,opacity] of [[from,1-mix],[to,mix]]){
+    if(!s||!opacity)continue
+    c.globalAlpha=opacity
+    for(let i=0;i<32;i++)
+      dot(s===2?white:s===1?'#ffac34':'#ffb0ca', (i*193+360-distance*.18%360)%360,(i*71+distance*.4)%(340+rise)-rise,1+i%3)
+  }
+  c.globalAlpha=1
+  box(cold('#49445a','#344869'),0,345,360,H-345)
+  box('#fbc27f',0,345,360,9)
+  for(let i=0;i<7;i++){
+    let x=i*72-distance%72
+    box(suit,x,345,30,9)
+    line('#887284',2,x,364+i*25%85,x+25,364+i*25%85)
+  }
+  if(extra){
+    // Fast foreground, slow skyline. The kerb stays on the collision plane.
+    box(suit,0,419,360,H)
+    box('#a69aaa',0,419,360,5)
+    box('#535472',0,431,360,H)
+    for(let i=0;i<5;i++){
+      let x=i*120-distance*1.35%120
+      box('#ffda83',x,459,76,6,2)
+      line('#343854',3,x+12,427,x+19,420)
+      line('#777695',2,x,491,x+27,491)
+    }
+  }
+  c.globalAlpha=from===2?1-mix:to===2?mix:0
+  box(white,0,341,360,5)
+  c.globalAlpha=1
+  if(season===2){
+    for(let center of ice){
+      if(center-distance>325)continue
+      let x=center-distance+38
+      box('#54caff',x,341,68,17,5)
+      for(let j of [9,30,44])line(white,3,x+j,354,x+j+12,345)
+    }
+    if(slippery())label('ЛЁД',72,390,16,'#92eeff')
+  }
+  bird(390-distance*.9%450,100-roof,1)
+  if(mode||compact){
+    for(let h of hazards)if(h[0]<400)barrier(...h)
+    dude(72,345-lift,1)
+  }else{
+    bird(249,100,1.45)
+    bird(198,69,.85)
+    barrier(321,1)
+    c.save()
+    c.translate(232,345)
+    c.scale(1.7,1.7)
+    c.translate(0,-345)
+    barrier(0,0)
+    c.restore()
+    for(let i=0;i<4;i++)line(paper,3,7+i*14,183+i*20,42+i*14,183+i*20)
+    dude(138,304,2.52)
+  }
+  c.restore()
+  if(mode){
+    let y=H>450?71:17
+    box(ink,126,y,108,30,15)
+    if(!compact&&mix){
+      const progress=min(1,mix*2), remaining=min(1,(1-mix)*2)
+      c.globalAlpha=remaining
+      label(seasons[from],180-27*progress,y+21-progress,16-4*progress)
+      c.globalAlpha=progress
+      label(seasons[to],180+27*remaining,y+21-remaining,16-4*remaining)
+      c.globalAlpha=progress*remaining
+      label('→',180,y+20,12)
+    }else{
+      c.globalAlpha=abs(1-2*mix)
+      label(seasons[season],180,y+21,16)
+    }
+    c.globalAlpha=1
+  }
+}
+
+reset();render();
+return {tap,pause,resize,jump:play,releaseJump,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+mount({"id":"grid","name":"Квадра","color":"#78efce","icon":"🟩","hint":"Собирай сплошные ряды из падающих фигур.","action":"Стрелки двигают фигуру. Круговая стрелка поворачивает, двойная опускает до упора."},canvas=>{
+const compact=false;
+const id='grid',accent='#78efce';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+const colors=['','#79efd0','#ad91ff','#ffa369','#70b8ff','#ff748f','#ffe079','#60d8ff']
+// S, T, L, J, Z, O and I, indexed on a four-column stencil.
+const pieces=['1245','0125','2456','0456','0156','0145','0123']
+let board, piece, X,Y, color, next, timer, piecesDown, bag, rows
+function take(){
+  if(!bag.length)bag=pieces.map((_,i)=>i+1)
+  return bag.splice(floor(random()*bag.length),1)[0]
+}
+function spawn(){
+  color=next
+  next=take()
+  piece=pieces[color-1].split('').map(v=>[v%4,v>>2])
+  X=floor((8-max(...piece.map(p=>p[0])))/2)
+  Y=timer=0
+  if(!fits(X,Y))end()
+}
+function reset(){
+  board=Array.from({length:H>450?max(14,min(21,Math.round((H-224)/30))):14},()=>Array(9).fill(0))
+  piecesDown=0
+  bag=[]
+  rows=[]
+  next=take()
+  spawn()
+}
+function fits(x,y,p=piece){
+  return p.every(([i,j])=>board[y+j]?.[x+i]===0)
+}
+function bottom(){
+  let b=Y
+  while(fits(X,b+1))b++
+  return b
+}
+function settle(){
+  for(let [i,j] of piece)board[Y+j][X+i]=color
+  piecesDown++
+  score+=piece.length
+  checkLines()
+}
+function checkLines(){
+  timer=0
+  rows=[]
+  for(let y=0;y<board.length;y++)if(board[y].every(Boolean))rows.push(y)
+  if(rows.length)score+=rows.length*100
+  else spawn()
+}
+// Keep every surviving row intact, including empty cells under overhangs.
+function collapse(){
+  let depth=board.length
+  board=board.filter((_,y)=>!rows.includes(y))
+  while(board.length<depth)board.unshift(Array(9).fill(0))
+  rows=[]
+  spawn()
+}
+function update(dt){
+  timer+=dt
+  if(rows.length){
+    if(timer>=.22)collapse()
+    return
+  }
+  if(timer>=max(.18,.84-piecesDown*.012)){
+    timer=0
+    if(fits(X,Y+1))Y++
+    else settle()
+  }
+}
+function play(x,y){
+  if(rows.length)return
+  let key=1
+  if(H>450){
+    if(y>=H-100){
+      if(y>H-16||abs(x-180)<26)return
+      key=x<80?0:x<180?2:x<280?1:3
+    }
+  }else if(y>=379)key=min(3,max(0,floor((x-16)/82)))
+  if(key===1){
+    let h=max(...piece.map(p=>p[1]))
+    let turn=piece.map(([i,j])=>[h-j,i])
+    for(let dx of [0,-1,1,-2,2]){
+      if(fits(X+dx,Y,turn)){
+        X+=dx
+        piece=turn
+        break
+      }
+    }
+  }else if(key===3){
+    Y=bottom()
+    settle()
+  }else if(fits(X+key-1,Y))X+=key-1
+}
+function draw(){
+  sky('#122439','#19253b','#0e192c')
+  const tall=H>450
+  let size=tall?min(36,(H-224)/board.length):mode?22:34
+  let top=tall?(H+14-size*board.length)/2:mode?63:-135, left=180-size*4.5
+  if(tall){
+    box('#060e21aa',left-5,top-5,size*9+10,size*board.length+10,9)
+  }
+  function block(x,y,v){
+    let u=left+x*size,w=top+y*size
+    if(v){
+      box(colors[v],u+1,w+1,size-3,size-3,4)
+      box('#ffffff55',u+4,w+3,size-9,2,1)
+    }else box('#ffffff0c',u+1,w+1,size-3,size-3,3)
+  }
+  const cover=['','','','','','000222000','000020000','','','400000001','440000011','460003310','266503315','222553555']
+  if(!mode){
+    // Fill the low edge behind the start button.
+    for(let r=0;r<4;r++)for(let x=0;x<9;x++)block(x,r+14,1+(x+r)%6)
+  }
+  for(let y=0;y<board.length;y++)for(let x=0;x<9;x++)block(x,y,0)
+  const progress=min(1,max(0,(timer-.11)/.11))
+  for(let y=0;y<board.length;y++){
+    let removed=rows.includes(y)
+    let offset=rows.filter(r=>r>y).length*progress
+    for(let x=0;x<9;x++){
+      let value=mode?board[y][x]:+cover[y][x]
+      if(value&&(!removed||!progress))block(x,y+offset,value)
+    }
+  }
+  if(!mode)return
+  if(rows.length){
+    c.globalAlpha=max(0,sin(Math.PI*timer/.11))
+    for(let y of rows)box(white,left,top+y*size,9*size,size)
+    c.globalAlpha=1
+  }else if(mode!==3){
+    let b=bottom()
+    for(let [i,j] of piece){
+      c.globalAlpha=.22
+      block(i+X,j+b,color)
+      c.globalAlpha=1
+      block(i+X,j+Y,color)
+    }
+  }
+  let offset=tall?54:0
+  label('Дальше',164,39+offset,14)
+  for(let v of pieces[next-1])box(colors[next],205+v%4*11,17+offset+(v>>2)*11,10,10,2)
+  if(tall){
+    for(let i=0;i<4;i++){
+      const x=[43,116,244,317][i], y=H-59
+      const bg=i<2?'#30557c':i===2?'#6250a0':'#77eecd'
+      box('#050d24',x-33,y-29,66,66,17)
+      box(bg,x-33,y-33,66,66,17)
+      if(i<2){
+        c.save()
+        c.translate(x,y)
+        c.scale(i===0?1:-1,1)
+        shape(white,-16,0,-2,-14,2,-10,-6,-2,15,-2,15,2,-6,2,2,10,-2,14)
+        c.restore()
+      }else if(i===2){
+        c.beginPath()
+        c.arc(x,y,12,-.36,5)
+        c.strokeStyle=white
+        c.lineWidth=4
+        c.stroke()
+        shape(white,x+3,y-5,x+15,y-4,x+14,y-16)
+      }else{
+        for(let v of [-10,0])shape(ink,x-13,y+v,x-9,y+v-4,x,y+v+5,x+9,y+v-4,x+13,y+v,x,y+v+13)
+        box(ink,x-14,y+15,28,4,2)
+      }
+    }
+    return
+  }
+  for(let i=0;i<4;i++){
+    let x=57+i*82
+    box('#35465f',x-37,381,74,58,14)
+    label(['←','↻','→','⇊'][i],x,419,29)
+  }
+}
+
+reset();render();
+return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+mount({"id":"flight","name":"Облачная почта","color":"#91e7ff","icon":"✉️","hint":"Пролетай между арками и собирай золотые печати.","action":"Каждое касание даёт взмах крыльев. Печать приносит два дополнительных очка."},canvas=>{
+const compact=false;
+const id='flight',accent='#91e7ff';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+// A postal swallow flies between sandstone arches, collecting wax seals.
+let distance, altitude, velocity, gates, ready
+function reset(){
+  distance=velocity=0
+  ready=true
+  let offset=(H-450)*.56
+  altitude=226+offset
+  gates=[[369,220+offset],[583,167+offset],[797,245+offset]]
+}
+function adaptHeight(oldH,newH){
+  // Keep the bird aligned with the nearest gate when Telegram changes its viewport.
+  const shift=(newH-oldH)*.56
+  const nearby=gates.filter(g=>g[0]>54).sort((a,b)=>a[0]-b[0])[0]
+  const before=nearby[1]
+  for(const g of gates)g[1]=max(145,min(newH-120,g[1]+shift))
+  altitude=max(18,min(newH-47,altitude+nearby[1]-before))
+}
+function play(){
+  ready=false
+  velocity=-291
+}
+function opening(){
+  return max(58,78-distance/320)
+}
+function update(dt){
+  if(ready)return
+  let step=dt*min(192,121+distance*.006)
+  distance+=step
+  velocity+=965*dt
+  altitude+=velocity*dt
+  if(altitude<13||altitude>H-40)return end()
+  for(let g of gates){
+    g[0]-=step
+    let dx=g[0]-93, dy=abs(g[1]-altitude)
+    if(abs(dx)<39&&dy>opening()-11)return end()
+    if(!g[2]&&abs(dx)<15&&dy<20){
+      score+=2
+      g[2]=true
+    }
+    if(!g[3]&&dx< -39){
+      score++
+      g[3]=true
+    }
+    if(g[0]<-50){
+      let last=gates.reduce((a,b)=>a[0]>b[0]?a:b)
+      g[0]=last[0]+214
+      g[1]=max(H>450?185:138,min(H-152,last[1]+random()*180-90))
+      g[2]=g[3]=false
+    }
+  }
+}
+function seal(x,y,k){
+  dot('#ffdb6255',x,y,k*1.6)
+  dot('#bd5634',x,y+2,k)
+  dot('#ffc343',x,y,k)
+  dot('#ffed90',x,y,k*.7)
+  shape('#f7942e',x-k*.55,y,x,y-k*.65,x+k*.55,y,x,y+k*.65)
+}
+function arch(x,y,d){
+  c.save()
+  c.translate(x,y)
+  c.scale(1,d)
+  box('#733e4f',-24,0,48,H)
+  box('#e99366',-21,0,35,H)
+  box('#ffd198',-21,0,8,H)
+  for(let i=24;i<H-28;i+=35){
+    box('#a45547',-21,i,43,3)
+    box('#ffd198',0,i+4,10,5)
+  }
+  box('#753c4e',-30,0,60,21,5)
+  box('#ffc085',-28,3,56,12,3)
+  box('#46b691',-30,0,60,7,3)
+  for(let i of [-24,-17,18])box('#157876',i,6,6,14+i%9,3)
+  c.restore()
+}
+function swallow(x,y,k){
+  c.save()
+  c.translate(x,y)
+  c.rotate(mode?velocity*.00095:-.15)
+  c.scale(k,k)
+  let navy='#162954', blue='#34568e', cream='#fff5d8'
+  let flap=mode?sin(distance*.12)*8:-7
+  shape(navy,-6,-2,-12,flap-9,-6,flap-13,5,0)
+  shape(navy,-6,4,-24,-3,-18,4,-25,9)
+  shape('#ef4241',-4,-3,-23,-7,-34,-4,-27,-1,-30,2,-20,-2,-4,2)
+  dot(navy,0,0,14)
+  dot(cream,3,2,11)
+  shape('#ff9635',10,-4,23,0,10,4)
+  dot(navy,6,-5,10)
+  dot('#e98742',8,-6,7)
+  dot('#92eafa',8,-6,5.3)
+  dot(navy,9,-6,3)
+  dot(white,10,-8,1.5)
+  box('#d77736',-11,-9,13,4,2)
+  shape(blue,-2,2,-16,flap-7,-23,flap-6,-18,flap+1,-20,flap+3,-8,8)
+  shape('#719dde',-5,3,-20,flap-5,-15,flap+1)
+  box('#ff4941',-2,3,14,4,2)
+  box(navy,-7,7,16,11,2)
+  box(cream,-6,8,14,9)
+  shape('#f08965',-6,8,1,14,8,8)
+  dot('#c53245',1,13,2)
+  c.restore()
+}
+function draw(){
+  sky('#3084c4','#80e4ed','#ffdf94')
+  dot('#ffffdf66',241,105+(H-450)*.23,73)
+  dot('#fff8bf',241,105+(H-450)*.23,57)
+  for(let i=0;i<H/50;i++){
+    let x=(i*173+490-distance*.24%490)%490-65,y=45+i*89%(H-222)
+    for(let j of [-1,0,1])dot('#f4ffff',x+23*j,y,24-abs(j)*11)
+    box('#f4ffff',x-47,y,94,12,6)
+  }
+  for(let i=0;i<10;i++){
+    let x=(i*109+490-distance*.43%490)%490-65,y=H-160+i*71%99
+    shape('#499cb3',x-90,H,x,y,x+90,H)
+    shape('#2c7792',x,H,x,y,x+90,H)
+  }
+  if(mode){
+    for(let [x,y,taken] of gates)if(x<400){
+      arch(x,y-opening(),-1)
+      arch(x,y+opening(),1)
+      if(!taken)seal(x,y,10)
+    }
+    swallow(93,altitude,.92)
+    if(ready&&mode===1){
+      box(ink,68,altitude+69,224,40,20)
+      label('Коснись для взлёта',180,altitude+95,17)
+    }
+  }else{
+    arch(28,85,-1)
+    arch(335,302,1)
+    swallow(158,201,4.55)
+    for(let i=0;i<3;i++)seal(225+43*i,151-28*i,15)
+  }
+  for(let i=0;i<12;i++)
+    dot('#f6f7e9',i*40-distance%40,H+1,31+i%3*6)
+}
+
+reset();render();
+return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+mount({"id":"snake","name":"Змейка","color":"#baf576","icon":"🍎","hint":"Собирай яблоки, не врезайся в стены и собственный хвост.","action":"Веди стик или свайпай по полю. Скорость постоянная."},canvas=>{
+const compact=false;
+const id='snake',accent='#baf576';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+// The turn queue accepts a second corner while rejecting immediate reversals.
+const n=15,dirs=[-1,-n,1,n], green='#b5f758', dark='#12352d'
+let snake, food, direction, turns, timer, started, depth, steering
+let gesture,held=0
+function stickRadius(){
+  return min(78,max(58,(H-320)/5))
+}
+function space(){
+  return H-158-2*stickRadius()
+}
+function reset(){
+  gesture=null
+  held=0
+  depth=H>450?max(12,Math.round(space()/22)):n
+  const center=floor(depth/2)*n+7
+  snake=[center,center-1,center-2,center-3]
+  food=center+4
+  steering=0
+  direction=1
+  turns=[]
+  timer=0
+  started=false
+}
+function play(x,y){
+  let dx=x-180,dy=y-(H>450?H/2:211)
+  let d=y>=(H>450?H-101:372)?dirs[min(3,max(0,floor((x-16)/82)))]:abs(dx)>abs(dy)?Math.sign(dx):n*Math.sign(dy)
+  steer(d)
+}
+function steer(d){
+  if(!started&&d===-1&&H>450){
+    // Let the player start in any direction without turning into the body.
+    snake=snake.map((_,i)=>snake[0]+i)
+    direction=d
+  }
+  let prev=turns[turns.length-1]||steering||direction
+  if(!d||d===-prev)return
+  if(d!==prev&&turns.length<2)turns.push(d)
+  started=true
+}
+function aim(dx,dy){
+  // A small centre dead zone and a wider threshold across diagonals prevent jitter.
+  if(max(abs(dx),abs(dy))<12){held=0;return}
+  let axis=abs(dx)>abs(dy)?1:n
+  if(held&&max(abs(dx),abs(dy))<=min(abs(dx),abs(dy))*1.22)axis=abs(held)
+  const d=axis*Math.sign(axis===1?dx:dy)
+  if(d!==held){
+    held=d
+    steer(d)
+  }
+}
+function control(type,x,y){
+  const cy=H-stickRadius()-20
+  if(type==='down'){
+    held=0
+    gesture={x,y,stick:y>=cy-stickRadius()-8,moved:false,time:0}
+  }
+  if(!gesture)return
+  const g=gesture
+  if(type==='up'||type==='cancel'){
+    if(type==='up'&&!g.stick&&!g.moved){
+      if(max(abs(x-g.x),abs(y-g.y))>=14)aim(x-g.x,y-g.y)
+      else aim(x-180,y-116-space()/2)
+    }
+    gesture=null
+    held=0
+  }else if(g.stick)aim(x-180,y-cy)
+  else if(max(abs(x-g.x),abs(y-g.y))>=14){
+    aim(x-g.x,y-g.y)
+    g.x=x
+    g.y=y
+    g.moved=true
+  }
+}
+function drawStick(){
+  const radius=stickRadius()
+  c.save()
+  c.translate(180,H-radius-20)
+  c.scale(radius/76,radius/76)
+  dot('#092d28',0,4,76)
+  dot('#508967',0,0,76)
+  dot('#174b3a',0,0,74)
+  dot('#113b30',0,0,45)
+  for(const d of dirs){
+    const lit=d===held
+    if(lit)dot(green,-57,0,17)
+    shape(lit?dark:'#b6f395',-66,0,-54,-11,-50,-7,-58,0,-50,7,-54,11)
+    c.rotate(Math.PI/2)
+  }
+  const x=abs(held)===1?held*23:0,y=abs(held)===n?held*23/n:0
+  dot('#092c23',x,y+6,30)
+  dot('#6ab84d',x,y+3,29)
+  dot(green,x,y,29)
+  dot('#99df56',x,y,19)
+  dot('#bafa70',x,y,16)
+  c.restore()
+}
+const stepSeconds=1/6
+function update(dt){
+  if(gesture&&!gesture.stick&&!gesture.moved&&(gesture.time+=dt)>.14){
+    aim(gesture.x-180,gesture.y-116-space()/2)
+    gesture.moved=true
+  }
+  if(!started)return
+  timer+=dt
+  // Commit one turn per cell. Use the same target for motion and collision.
+  if(!steering&&timer>=.016)steering=turns.shift()||direction
+  // Avoid delaying a turn by a frame at fractional cell boundaries.
+  if(timer+1e-9<stepSeconds)return
+  timer=max(0,timer-stepSeconds)
+  direction=steering
+  steering=0
+  let head=snake[0], dest=head+direction
+  if(dest<0||dest>=n*depth||abs(dest%n-head%n)>1)return end()
+  if(snake.includes(dest)&&(dest===food||dest!==snake[snake.length-1]))return end()
+  if(dest!==food)snake.pop()
+  snake.unshift(dest)
+  if(dest===food){
+    score++
+    if(snake.length===n*depth)return end('Поле заполнено!')
+    let empty=[]
+    for(let i=0;i<n*depth;i++)if(!snake.includes(i))empty.push(i)
+    food=empty[floor(random()*empty.length)]
+  }
+}
+function apple(x,y,k){
+  c.save()
+  c.translate(x,y)
+  c.scale(k,k)
+  shape(dark,-1,-4,-3,-15,1,-14,2,-6)
+  shape('#95db3b',0,-9,4,-15,12,-16,9,-10)
+  for(let i of [-4,4]){
+    dot('#b73251',i,2,8)
+    dot('#ff4c65',i,0,8)
+  }
+  dot('#ffbec0',-6,-4,2)
+  c.restore()
+}
+function face(x,y,k,dir){
+  c.save()
+  c.translate(x,y)
+  c.rotate(dir===1?0:dir===-1?Math.PI:dir===n?1.57:-1.57)
+  c.scale(k,k)
+  box('#ff6881',7,-1,10,2)
+  shape('#ff6881',15,0,19,-3,18,0,19,3)
+  box('#42ad64',-10,-9,22,20,7)
+  box(green,-10,-10,22,19,7)
+  for(let j of [-5,5]){
+    dot(white,3,j,4)
+    dot(dark,4,j,2.7)
+    dot(white,5,j-1,1)
+  }
+  c.restore()
+}
+function draw(){
+  sky('#123c37','#216043','#103532')
+  if(!mode){
+    for(let i=0;i<41;i++){
+      let x=i*157%360,y=i*83%450
+      dot('#5e986c66',x,y,1+i%3)
+      if(i%4===0)shape('#418966',x,y,x+3,y-17,x+23,y-23,x+17,y-5)
+    }
+    // A curled vine with alternating scales.
+    let path=[[8,313],[207,313],[207,218],[64,218],[64,126],[175,126]]
+    c.lineJoin=c.lineCap='round'
+    for(let [tone,w,offset] of [[dark,72,8],['#49b565',62,4],[green,54,-3]]){
+      c.beginPath()
+      c.moveTo(8,313+offset)
+      for(let [x,y] of path)c.lineTo(x,y+offset)
+      c.strokeStyle=tone
+      c.lineWidth=w
+      c.stroke()
+    }
+    for(let [x,y] of [[42,307],[115,307],[198,271],[127,213],[59,170],[104,121]])
+      for(let j of [-9,9])dot('#77cd58',x+j,y+j/2,7)
+    face(175,122,4.1,1)
+    apple(299,121,3.2)
+    for(let [x,y] of [[269,62],[318,208],[276,274],[114,43]]){
+      box('#ffef94',x-9,y,21,3)
+      box('#ffef94',x,y-9,3,21)
+    }
+    return
+  }
+  const tall=H>450
+  const size=tall?min(22,space()/depth):20
+  const left=180-n*size/2, top=tall?116+(space()-depth*size)/2:61
+  const X=i=>left+(.5+i%n)*size, Y=i=>top+(.5+floor(i/n))*size
+  box(dark,left-6,top-6,n*size+12,depth*size+12,12)
+  for(let i=0;i<n*depth;i++)
+    box(i%2?'#286344':'#2e6d4c',X(i)-size/2,Y(i)-size/2,size+.3,size+.3)
+  apple(X(food),Y(food),size*.038)
+  const d=steering||turns[0]||direction, next=snake[0]+d
+  const t=mode===3?0:min(1,timer/stepSeconds)
+  const headX=X(snake[0])+(d===1||d===-1?d:0)*size*t
+  const headY=Y(snake[0])+(abs(d)===n?d/n:0)*size*t
+  // Follow the polyline through corners, shortening only its tail as the head advances.
+  const tail=snake[snake.length-1],prev=snake[snake.length-2],trim=next===food?0:t
+  const tx=X(tail)+(X(prev)-X(tail))*trim,ty=Y(tail)+(Y(prev)-Y(tail))*trim
+  c.lineCap=c.lineJoin='round'
+  for(let [tone,width] of [['#49b565',.88],[green,.72]]){
+    c.strokeStyle=tone
+    c.lineWidth=size*width
+    c.beginPath()
+    c.moveTo(tx,ty)
+    for(let i=snake.length-2;i>=0;i--)c.lineTo(X(snake[i]),Y(snake[i]))
+    c.lineTo(headX,headY)
+    c.stroke()
+  }
+  for(let i=1;i<snake.length;i++){
+    const a=snake[i],b=snake[i-1]
+    dot('#7ecc49',X(a)+(X(b)-X(a))*t,Y(a)+(Y(b)-Y(a))*t,size*.13)
+  }
+  face(headX,headY,size*.046,d)
+  if(tall){
+    drawStick()
+    if(!started&&mode===1){
+      const y=top+depth*size-45
+      box('#0e382df0',52,y,256,32,16)
+      label('Стик или свайп по полю',180,y+21,15,green)
+    }
+    return
+  }
+  const y=408
+  for(let i=0;i<4;i++){
+    let x=57+i*82
+    box('#124436',x-37,y-26,74,60,15)
+    box('#316f51',x-37,y-30,74,60,15)
+    label(['←','↑','→','↓'][i],x,y+10,30,green)
+  }
+  if(!started&&mode===1)label('Выбери направление',180,top+depth*size-32,17)
+}
+
+reset();render();
+return {tap,pause,resize,control,arrow:i=>steer(dirs[i]),restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}});
+mount({"id":"four","name":"Четыре в ряд","color":"#ffb2da","icon":"🤖","hint":"Собери четыре фишки в линию раньше бота.","action":"Нажми на столбец, чтобы бросить оранжевую фишку. Диагонали тоже считаются."},canvas=>{
+const compact=false;
+const id='four',accent='#ffb2da';
+// The same source runs in the browser preview and inside each Telegram message.
+// mode: 0 cover, 1 playing, 2 paused, 3 finished, 4 portrait preview.
+const c = canvas.getContext('2d')
+c.scale(2,2)
+let H=450
+function resize(h){
+  if(H===h)return
+  if(mode&&typeof adaptHeight==='function')adaptHeight(H,h)
+  H=h
+  canvas.height=2*h
+  c.scale(2,2)
+  if(!mode)reset()
+  render()
+}
+const ink='#141421', white='#fff', {random,sin,cos,min,max,abs,floor}=Math
+let mode=0, score=0, best=0, last, frame, outcome
+try {best=+localStorage.getItem(id)||0} catch {}
+function box(color,x,y,w,h,r=0){
+  c.fillStyle=color
+  if(!r||!c.roundRect) c.fillRect(x,y,w,h)
+  else {
+    c.beginPath()
+    c.roundRect(x,y,w,h,r)
+    c.fill()
+  }
+}
+function dot(color,x,y,r){
+  c.fillStyle=color
+  c.beginPath()
+  c.arc(x,y,r,0,7)
+  c.fill()
+}
+function shape(color,...p){
+  c.fillStyle=color
+  c.beginPath()
+  c.moveTo(p[0],p[1])
+  for(let i=2;i<p.length;i+=2)c.lineTo(p[i],p[i+1])
+  c.fill()
+}
+function sky(a,b,d){
+  let g=c.createLinearGradient(0,0,0,H)
+  g.addColorStop(0,a)
+  g.addColorStop(.58,b)
+  g.addColorStop(1,d)
+  box(g,0,0,360,H)
+}
+function label(t,x,y,size,color=white){
+  c.fillStyle=color
+  c.font='bold '+size+'px sans-serif'
+  c.textAlign='center'
+  c.fillText(t,x,y)
+}
+function end(message){
+  outcome=message
+  mode=3
+  best=max(best,score)
+  try {localStorage.setItem(id,best)} catch {}
+}
+function render(){
+  // Direct links open on the real field, with the simulation still stopped.
+  const tall=H>450
+  if(tall&&canvas.dataset&&canvas.dataset.mode!=mode)canvas.dataset.mode=mode
+  if(!mode&&tall){
+    mode=4
+    draw()
+    mode=0
+    box('#0e0b2155',0,0,360,H)
+  }else draw()
+  if(mode){
+    c.save()
+    if(tall)c.translate(0,54)
+    box(ink,14,13,94,38,19)
+    label(id==='four'?'Серия '+score:score,61,39,id==='four'?15:20)
+    if(mode===1){
+      dot(ink,325,32,20)
+      for(let x of [319,327])box(white,x,25,4,14)
+      c.restore()
+      return
+    }
+    c.restore()
+    if(mode===3&&id==='four'){
+      box(ink,85,H-67,190,51,26)
+      label('Ещё раз',180,H-34,20)
+      return
+    }
+    box('#0e0b21aa',0,0,360,H)
+    label(mode===2?'Пауза':outcome||'Игра окончена',180,H/2-35,30)
+    label(id==='four'?'Серия побед '+score+'   /   Рекорд '+best:score+'   /   Рекорд '+best,180,H/2+3,18)
+  }
+  let y=mode?H/2+45:tall?H/2-26:H-75
+  box(ink,85,y+4,190,51,26)
+  box(accent,85,y,190,51,26)
+  if(!mode)shape(ink,129,y+17,129,y+34,143,y+25)
+  label(!mode?'Играть':mode===2?'Продолжить':'Ещё раз',mode?180:191,y+32,20,ink)
+}
+function tick(t){
+  if(mode===1){
+    // Keep the cost of canvas calls below the widget's rendering budget.
+    if(window.TelegramWidget&&t-last<32){
+      frame=requestAnimationFrame(tick)
+      return
+    }
+    let delta=min(.08,(t-last)/1000)||0
+    last=t
+    while(delta>0&&mode===1){
+      let step=min(delta,1/90)
+      update(step)
+      delta-=step
+    }
+    render()
+    if(mode===1)frame=requestAnimationFrame(tick)
+  }
+}
+function pause(){
+  if(mode===1){
+    cancelAnimationFrame(frame)
+    if(id==='yard')releaseJump()
+    mode=2
+    render()
+  }
+}
+function pauseHit(x,y){
+  return x>292&&abs(y-(H>450?86:32))<32
+}
+function tap(x,y){
+  if(mode===1){
+    if(pauseHit(x,y))pause()
+    else {
+      play(x,y)
+      // A hard drop can finish a game between animation frames.
+      if(mode===3){
+        cancelAnimationFrame(frame)
+        render()
+      }
+    }
+  }else{
+    if(mode!==2){
+      outcome=null
+      score=0
+      if(mode===3||H===450)reset()
+    }
+    mode=1
+    last=undefined
+    tick()
+  }
+}
+function point(e){
+  let b=canvas.getBoundingClientRect()
+  return [(e.clientX-b.left)*360/b.width,(e.clientY-b.top)*H/b.height]
+}
+if(id==='yard'){
+  canvas.addEventListener('pointerdown',e=>{
+    if(mode!==1||e.isPrimary===false||pauseHit(...point(e)))return
+    canvas.setPointerCapture?.(e.pointerId)
+    play(e.pointerId??0)
+  })
+  for(const name of ['pointercancel','lostpointercapture'])
+    canvas.addEventListener(name,e=>releaseJump(e.pointerId))
+}
+canvas.addEventListener('pointerup',e=>{
+  if(e.defaultPrevented)return
+  if(e.cancelable)e.preventDefault()
+  const [x,y]=point(e)
+  if(id==='yard'){
+    if(e.isPrimary===false)return
+    if(releaseJump(e.pointerId??0))return
+    if(mode===1&&!pauseHit(x,y))return
+  }
+  tap(x,y)
+})
+document.addEventListener('visibilitychange',()=>{if(document.hidden)pause()})
+window.TelegramWidget?.onEvent('deactivated',pause)
+
+// Row zero is the bottom. The bot searches the centre first.
+const order=[3,2,4,1,5,0,6], tones=['#242047','#ffab61','#75e6ff']
+let board, player, falling, wait, line, streak=0
+function reset(){
+  board=Array.from({length:7},()=>[])
+  player=1
+  falling=null
+  wait=0
+  line=[]
+  score=streak
+}
+function match(x){
+  let y=board[x].length-1, v=board[x][y]
+  if(!v)return
+  for(let [dx,dy] of [[0,1],[1,0],[1,1],[1,-1]]){
+    let cells=[[x,y]]
+    for(let d of [-1,1]){
+      let i=x+dx*d,j=y+dy*d
+      while(board[i]?.[j]===v){
+        cells.push([i,j])
+        i+=dx*d
+        j+=dy*d
+      }
+    }
+    if(cells.length>=4)return cells
+  }
+}
+function choose(){
+  // Negamax with alpha-beta pruning. Prefer earlier wins and safer replies.
+  let choice
+  function search(side,depth,alpha,beta){
+    let bestMove=-1e6
+    for(let x of order){
+      if(board[x].length===6)continue
+      board[x].push(side)
+      let value=match(x)?10000+depth:depth>1?-search(3-side,depth-1,-beta,-alpha):0
+      board[x].pop()
+      if(value>bestMove){
+        bestMove=value
+        if(depth===4)choice=x
+      }
+      alpha=max(alpha,value)
+      if(alpha>=beta)break
+    }
+    return bestMove===-1e6?0:bestMove
+  }
+  search(2,4,-1e6,1e6)
+  return choice
+}
+function play(x,y){
+  let col=floor((x-19)/46)
+  if(player===1&&!falling&&y>=60&&board[col]?.length<6)falling=[col,0]
+}
+function update(dt){
+  if(!falling){
+    if(player===2&&(wait-=dt)<=0)falling=[choose(),0]
+    return
+  }
+  let x=falling[0]
+  falling[1]+=dt*4.5
+  if(falling[1]<1)return
+  board[x].push(player)
+  falling=null
+  line=match(x)||[]
+  if(line.length||board.every(a=>a.length===6)){
+    if(line.length)streak=player===1?streak+1:0
+    score=streak
+    return end(line.length?(player===1?'Победа!':'Бот победил'):'Ничья')
+  }
+  player=3-player
+  wait=.38
+}
+function disc(x,y,v,r,win){
+  dot('#191336',x,y+2,r+2)
+  dot(tones[v],x,y,r)
+  if(v){
+    dot(v===1?'#e57c45':'#369bc9',x,y,r*.76)
+    dot(tones[v],x,y+1,r*.65)
+    dot('#ffffffbb',x-r*.44,y-r*.56,r*.13)
+  }
+  if(win)dot(white,x,y,6)
+}
+function draw(){
+  sky('#231b4e','#704ab7','#c779b6')
+  for(let i=0;i<48;i++)dot('#ffffff70',i*131%360,i*i*17%H,i%2+1)
+  const tall=H>450
+  const gap=tall?min(65,46+(H-540)*.075):46
+  const top=tall?H-6*gap-130:85
+  if(!mode||top>180){
+    // Little referee robot peeking over the playing board.
+    c.save()
+    if(tall){
+      const k=min(1,(top-102)/145)
+      c.translate(180,top)
+      c.scale(k,k)
+      c.translate(-180,-165)
+    }
+    box(ink,176,32,8,47,4)
+    dot('#ffab61',180,32,12)
+    box('#9977e6',76,89,208,54,18)
+    box('#d7dcff',91,52,178,132,34)
+    box('#37325b',104,65,152,91,28)
+    for(let x of [142,217]){
+      box('#8cefff',x-11,85,22,32,10)
+      dot(white,x-4,92,4)
+    }
+    box('#f69fb2',168,124,24,7,4)
+    c.restore()
+  }
+  if(!mode){
+    box('#a294ff',13,165,334,286,25)
+    box('#503895',18,173,324,279,20)
+    let pattern=['0000000','0021200','0211220','1122211','2211122','1212211']
+    for(let j=0;j<6;j++)for(let i=0;i<7;i++)
+      disc(42+46*i,198+j*46,+pattern[j][i],18)
+    for(let x of [68,267])for(let i=0;i<3;i++)box('#d7dcff',x+i*13,153,12,25,6)
+    disc(88,97,1,31)
+    disc(281,121,2,32)
+    return
+  }
+  let title=player===1?'Твой ход':'Ход бота'
+  if(mode!==4)label(outcome||title,199,tall?93:39,19)
+  box('#a294ff',13,top,334,6*gap+12,18)
+  box('#503895',18,top+6,324,6*gap+2,15)
+  const bottom=top+6+5.5*gap
+  for(let x=0;x<7;x++){
+    for(let y=0;y<6;y++){
+      let hit=line.some(([i,j])=>i===x&&j===y)
+      disc(42+x*46,bottom-y*gap,board[x][y]||0,18,hit)
+    }
+    if(!falling&&player===1&&board[x].length<6&&mode===1){
+      if(tall)dot('#281b54ce',42+46*x,top-15,11)
+      label(x+1,42+46*x,top-(tall?10:8),14)
+    }
+  }
+  if(falling){
+    let [x,t]=falling
+    disc(42+x*46,top-22+(bottom-top+22-gap*board[x].length)*t*t,player,18)
+  }
+  if(mode===1){
+    disc(99,H-(tall?83:43),1,11)
+    label('Ты',135,H-(tall?77:37),17)
+    disc(213,H-(tall?83:43),2,11)
+    label('Бот',253,H-(tall?77:37),17)
+  }
+}
+
+reset();render();
+return {tap,pause,resize,restart(){pause();mode=3;tap(180,405)},get mode(){return mode},get best(){return best}}})
+const params=new URLSearchParams(location.search)
+const selected=items.get(params.get('tgWebAppStartParam'))||items.get(params.get('game'))
+if(selected)launch({...selected,direct:true},true)
+</script>
+</html>
